@@ -212,6 +212,7 @@
 .world-invite-copy{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:18px 24px}
 .world-invite-copy strong{font:600 20px/1.25 var(--serif)}
 .world-invite-copy>span{font-size:14px;line-height:1.5;color:#425c49}
+.world-invite-copy .world-invite-kicker{font:700 10px/1.2 var(--sans);letter-spacing:1.4px;color:#386248}
 .world-invite-action{align-self:center;white-space:nowrap;padding:18px 26px 18px 12px;font-size:15px;color:var(--green)}
 .world-invite:hover .world-invite-action{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){#atlas.recruiter-atlas{padding-top:22px}#atlas .atlas-heading{padding-bottom:20px;margin-bottom:20px}#atlas .atlas-heading-copy{margin-bottom:16px}.world-invite{grid-template-columns:90px minmax(0,1fr);min-height:144px}.world-invite-art{grid-row:1 / span 2}.world-invite-copy{padding:14px 14px 4px;gap:5px}.world-invite-copy strong{font-size:17px}.world-invite-copy>span{font-size:13px}.world-invite-action{grid-column:2;justify-self:start;padding:4px 14px 14px;font-size:14px}}
