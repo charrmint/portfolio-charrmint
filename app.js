@@ -41,7 +41,7 @@ const levelRemarks={
  engineer:['First, understand who’s behind the work.','Good systems start with understanding the process.','Constraints make the design interesting.','Another connection between theory and practice.','Time to put the tools down and join the campfire.'],
  developer:['Getting to know the person behind the commits.','From an idea to something you can run.','The interesting work often happens behind the scenes.','Another foundation for the next thing you build.','Exploration complete. Time for a well-earned break.']
 };
-let atlasSeen=false,celebrationPending=false,newAdventure=false;
+let atlasSeen=false,celebrationPending=false,newAdventure=false,enteringMintvale=false;
 const encountered=new Set();
 function announce(s){$('#announcement').textContent=s;}
 function level(){return 1+completed.size;}
@@ -165,9 +165,10 @@ function route(){if(!location.hash||location.hash==='#login')history.replaceStat
 }
 function openAtlas(){if(completed.size===5){location.hash='atlas';}else{$('#atlas-info-copy').textContent=`You’re Level ${level()}, with ${completed.size} of 5 skills discovered.`;$('#atlas-info').showModal();}}
 function roll(){const pool=storyKeys.filter(k=>!completed.has(k));const choices=pool.length?pool:storyKeys;const face=1+Math.floor(Math.random()*6);rollTarget=choices[(face-1)%choices.length];$('#dice-face').textContent=String(face);$('#dice-result').textContent=`You rolled ${face}. Your suggested side quest: ${places[rollTarget].place} — ${places[rollTarget].name}. Travel there, roll again, or keep your own course.`;}
-function openCharacter(){$('#traveler-name').value=traveler==='Wandering visitor'?'':traveler;renderCharacter();$('#character-dialog').showModal();}
+function openCharacter(){$('#traveler-name').value=traveler==='Wandering visitor'?'':traveler;$('#character-title').textContent=newAdventure||enteringMintvale?'Create your traveler':'Edit your traveler';$('#save-character').textContent=newAdventure||enteringMintvale?'Enter Mintvale →':'Save character →';renderCharacter();$('#character-dialog').showModal();}
 function openJourney(){if(location.hash==='#world'){$('#guide-title').focus();$('#guide').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});}else location.hash='world';}
 $('#login-form').onsubmit=e=>{e.preventDefault();newAdventure=false;location.hash='world';};
+$('#mintvale-entry').onclick=e=>{e.preventDefault();enteringMintvale=true;openCharacter();};
 $('#journal-toggle').onclick=()=>{location.hash='atlas';};
 $('#mode-toggle').onclick=()=>{free=!free;update();announce(free?'Explore in any order. Places gain color when visited. The post office opens after all five story visits.':'Your suggested route is highlighted again.');};
 $('#journey-button').onclick=openJourney;$('#atlas-button').onclick=openAtlas;$('#character-button').onclick=openCharacter;
@@ -175,7 +176,8 @@ $('#leave-world').onclick=()=>location.hash='atlas/about';$$('[data-section]').f
 $('#customize').onclick=$('#edit-traveler').onclick=openCharacter;
 $('#traveler-name').addEventListener('input',()=>{traveler=$('#traveler-name').value.trim()||'Wandering visitor';$('#entry-name').textContent=traveler;$('#player-name').textContent=traveler;});
 $$('[data-color]').forEach(b=>b.onclick=()=>{document.documentElement.style.setProperty('--cloak',{fern:'#527f64',clay:'#b56e53',iris:'#7b75a5'}[b.dataset.color]);$$('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
-$('#save-character').onclick=()=>{$('#character-dialog').close();update();if(newAdventure){newAdventure=false;location.hash='world';announce('New adventure started. Level 1, '+classes[chosenClass].name+' route.');}else announce(classes[chosenClass].name+' route selected. Your completed visits are kept.');};
+$('#save-character').onclick=()=>{const entering=enteringMintvale||newAdventure,restarting=newAdventure;enteringMintvale=false;newAdventure=false;$('#character-dialog').close();update();if(entering){location.hash='world';announce((restarting?'New adventure started. ':'Entering Mintvale. ')+`Level ${level()}, ${classes[chosenClass].name} route.`);}else announce(classes[chosenClass].name+' route selected. Your completed visits are kept.');};
+$('#character-dialog').addEventListener('close',()=>{enteringMintvale=false;newAdventure=false;});
 $('#direction-button').onclick=()=>$('#direction-dialog').showModal();
 $('#roll-dice').onclick=()=>{roll();$('#dice-dialog').showModal();};$('#reroll').onclick=roll;$('#accept-roll').onclick=()=>{$('#dice-dialog').close();travel(rollTarget);};
 $('#join-campfire').onclick=()=>$('#celebration-dialog').close();
