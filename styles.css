@@ -211,6 +211,7 @@
 .world-invite-art{display:block;min-height:100%;background:url('assets/mintvale.svg') center/cover;border-right:1px solid #a8bba2}
 .world-invite-copy{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:18px 24px}
 .world-invite-copy strong{font:600 20px/1.25 var(--serif)}
+.world-invite-optional{font-weight:400}
 .world-invite-description{font-size:14px;line-height:1.5;color:#425c49}
 .world-invite-action{align-self:center;white-space:nowrap;padding:18px 26px 18px 12px;font-size:15px;color:var(--green)}
 .world-invite:hover .world-invite-action{text-decoration:underline;text-underline-offset:3px}
