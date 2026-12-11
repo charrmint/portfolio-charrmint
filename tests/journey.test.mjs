@@ -58,6 +58,6 @@ test('restarting clears progress and rewards and opens customization without a r
  assert.equal(context.completed.size,0);assert.equal(context.encountered.size,0);
  for(const key of ['free','atlasSeen','celebrationPending'])assert.equal(context[key],false);
  for(const key of ['currentPlace','rollTarget','rewardTimer'])assert.equal(context[key],null);
- assert.equal(context.location.hash,'login');assert.equal(context.newAdventure,true);assert.equal(context.customizerOpened,true);
+ assert.equal(context.location.hash,'world');assert.equal(context.newAdventure,true);assert.equal(context.customizerOpened,true);
  assert.equal(nodes.get('#reward').hidden,true);assert.equal(nodes.get('#reward-title').textContent,'');
 });

@@ -75,7 +75,11 @@ Save that as `content/portfolio/my-project.json`. Put its image at `public/image
 
 Only `title` is required. Omit fields you do not need. For a role, use the role as `title`, company as `subtitle`, dates as `period`, and achievements as `sections`. For education, use the qualification, institution, dates, and relevant coursework. Add as many files and detail sections as you need.
 
-Each entry has its own detail buttons in the game view. Clicking a detail affects only that entry. Recruiter Atlas displays all detail sections expanded. Entries appear in document order and grow vertically; there is no slider or hidden limit.
+Projects, experience, and activities appear as compact cards in both the village and direct portfolio. Experience and activities use full-width rows; projects use a two-column grid on wider screens. Tags appear on the collapsed card, and each card has its own **Read details** disclosure with titled sections. Readers can expand multiple cards independently. Other categories retain the full entry layout. Entries appear in document order; there is no slider or hidden limit.
+
+Project cards can show a provider-hosted link preview. Add a `preview` object with `kind: "image"`, an `https:` destination `url`, an `https:` image `src`, descriptive `alt`, and an optional `label`. For a public page that allows framing, use `kind: "live"` with an `https:` `url` and optional `label` to show a clipped, non-interactive live preview. The preview links to the full destination. Remote providers control these images and may change them.
+
+Team entries can show a small logo beside the title. Add a `logo` object with an `https:` `src` and descriptive `alt`. The current team logos use their organizations' GitHub avatars.
 
 ## Longer writing without JSON escapes
 

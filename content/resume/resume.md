@@ -6,11 +6,17 @@
 
 ### University of British Columbia
 
-Bachelor of Computer Science · Vancouver, BC · Sep 2023 – Dec 2027 (expected)
+Bachelor of Computer Science · Vancouver, BC · Dec 2027 (expected)
 
 3.8 GPA · Dean’s List
 
-- Relevant coursework: Algorithms & Data Structures, Computer Systems, Software Construction, and Models of Computation.
+- Relevant coursework: Algorithms & Data Structures, Computer Systems, Software Construction, Computer Hardware and Operating Systems, Intermediate Algorithm Design and Analysis, and Computer Networking.
+
+### University of the Philippines Diliman
+
+Bachelor of Science in Mechanical Engineering
+
+Magna Cum Laude · ME Class Valedictorian
 
 ## Work experience
 
@@ -18,59 +24,86 @@ Bachelor of Computer Science · Vancouver, BC · Sep 2023 – Dec 2027 (expected
 
 Software Engineer Intern · Vancouver, BC · May 2026 – Present
 
-Improving service performance, observability, and modernization across .NET systems.
-
-- Reduced peak memory use by **80.4%** and encryption/decryption time by **50%** in an internal encryption library by precomputing message size and replacing intermediate streams with one preallocated buffer.
-
-- Instrumented **5 workflows and 52 stages** with step-level execution timing, using AsyncLocal and an accessor abstraction to propagate context through asynchronous processing.
-
-- Reduced disk usage by **80%** across **9 services** by standardizing NLog retention and correcting archive rotation across date boundaries.
-
-- Automated .NET 8-to-10 modernization across **7 services**, updated **20+ dependencies**, and remediated **30+ vulnerabilities** with a reusable coding-agent SKILL that generated review-ready merge requests.
+- Cut peak memory use by **80.4%** and encryption/decryption time by **49.2%** in an internal C# encryption library with a single preallocated buffer.
+- Improved endpoint failover across **12 services** by modernizing **two C# SDKs** to refresh DNS resolution on new connections.
+- Reduced local analytics setup from **45 to 10 minutes** with Floci-based AWS emulation, enabling end-to-end SQS and Kinesis tests across **four repositories**.
+- Automated .NET 8-to-10 upgrades across **7 services**, updating **20+ dependencies** and remediating **30+ vulnerabilities** with a reusable coding-agent workflow.
+- Reduced logging disk use by **80%** across **9 services** by correcting NLog retention and archive rotation.
+- Reduced DynamoDB load across four AWS regions, saving up to **28 requests** and **200 seconds of combined queue slot time** per callback through retry-limit tuning.
+- Cut regional callback executions by **75%** for a vendor accounting for **70% of requests** by routing callbacks to their originating AWS region.
 
 ### Procurify
 
 Software Engineer Intern · Vancouver, BC · Sep 2025 – Apr 2026
 
-Faster exports, lower memory use, and more reliable integration workflows, alongside customer-facing React features.
-
-- Cut database calls by **99% (3,200+ to 14)** and request latency by **25%** by removing N+1 SQL queries and introducing batched data retrieval.
-
-- Reduced peak memory use by **84% (1.55 GB to 253 MB)** in the audit-log version-history pipeline by restructuring version-history construction around ID-based batching.
-
-- Eliminated a race condition in integration-status updates through row-level locking with PonyORM’s `get_for_update()`.
-
-- Shipped React features and supporting APIs for account management and troubleshooting, collaborating with senior engineers, product, and design.
+- Cut database calls by **99% (3,200+ to 14)** and request latency by **25%** by replacing N+1 queries with batched retrieval.
+- Reduced peak memory use by **84% (1.55 GB to 253 MB)** in audit-log version history through ID-based batching.
+- Resolved concurrent integration-status update failures with PonyORM row-level locking.
+- Built permission-aware APIs and React indicators that show each user’s Pro or Basic billing tier.
 
 ### University of British Columbia
 
 Software Development – Research Assistant · Vancouver, BC · Apr 2025 – Jul 2025
 
-AI in finance: reproducing a published machine-learning preprocessing pipeline.
-
-- Replicated a published pipeline across 5-day and 60-day horizons. Accelerated 60-day preprocessing by approximately **25%** by reusing parsed market data and normalized price arrays.
+- Built Python pipelines that transformed market data into **5-day and 60-day chart images** for CNN-based training and evaluation, reproducing a published AI-in-finance methodology.
+- Accelerated 60-day preprocessing by approximately **25%** by reusing parsed CSV data and normalized price arrays.
 
 Reference paper: [(Re-)Imag(in)ing Price Trends](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3756587)
 
+## Engineering teams
+
+### UBC Biomedical Engineering Student Team · MOSS
+
+Software Developer · Sep 2026 – Present
+
+- Develop an open-source visual platform for real-time EEG and EMG signal-processing pipelines.
+- Restored Apple Silicon Docker builds and startup across **two Rust services**; fixed pipeline validation timing and unsaved-work navigation, with **five regression tests** for the validation change.
+
+[GitHub](https://github.com/UBCMint/fullstack-moss-app)
+
+### UBC Concrete Canoe · NABIL
+
+Software Developer · Sep 2026 – Present
+
+- Develop a C++ hull-design application with Qt6 and OpenCascade. Implemented camera-relative 3D control-point dragging and distinct viewport interaction modes.
+
+[GitHub](https://github.com/UBC-Concrete-Canoe/nabil-app)
+
+### UBC Launchpad
+
+Software Developer
+
+- Design a distributed connectivity-monitoring platform with Raspberry Pi probes, a central Python server, HTTP polling, and Git commit traceability.
+
+[GitHub](https://github.com/ubclaunchpad/connectivity)
+
 ## Projects
 
-### Rep-Pilot
+### OneKare
 
-Mobile-first workout tracking & progression · Jun 2026 – Aug 2026
+Hackathon project · Ruby on Rails, Hotwire, Python, Playwright, Databricks, PostgreSQL
 
-Plan reusable workouts, record every set, and get explainable recommendations for what to lift next.
+- Built a daycare application platform that reuses parent and child information across provider-specific workflows and tracks application status.
+- Automated provider-form completion with Python and Playwright, using Databricks model APIs to map fields to a shared schema and reusing validated mappings.
+- Implemented the application with substantial coding-agent assistance.
 
-Built a mobile-first workout platform with Next.js and TypeScript and a normalized PostgreSQL schema for templates, sessions, exercises, and set-level history. Engineered deterministic progression with pain overrides, stall detection, and reproducible recommendations; enforced per-user isolation through Supabase row-level security. An OpenAI explanation layer is planned and not yet implemented.
+[GitHub](https://github.com/charrmint/nw-jrvh) · [Devpost](https://devpost.com/software/onekare)
 
-[Live app](https://rep-pilot.vercel.app/)
+### RepPilot
+
+Mobile-first workout tracking and progression · Jun 2026 – Present
+
+- Built and deployed a Next.js and TypeScript platform with a normalized PostgreSQL schema for exercises, templates, sessions, and set-level history.
+- Engineered a deterministic, versioned progression engine with persisted inputs and outputs, pain overrides, stall detection, and reproducible reason codes.
+- Secured user data with Supabase Auth and row-level security, and integrated the OpenAI API for personalized coaching explanations.
+
+[Live app](https://rep-pilot.vercel.app/) · [GitHub](https://github.com/charrmint/Rep-Pilot)
 
 ### FoodRadar
 
-Food inventory & camera-assisted scanning · Apr 2025
+Food inventory and camera-assisted scanning · Apr 2025
 
-An expanded hackathon-built MERN prototype for keeping track of food inventory through manual entry and camera-assisted recognition.
-
-Worked mainly on the backend in a four-member team at BCS Hackathons. After the hackathon, refined the UX and added authentication to the MERN inventory application, which includes Google Cloud Vision scanning.
+- Built a MERN app for inventory management with Google Cloud Vision label detection, inventory REST APIs, JWT and bcrypt authentication, and custom Google OAuth 2.0 sign-in.
 
 [GitHub](https://github.com/charrmint/FoodRadar)
 
@@ -80,24 +113,26 @@ Worked mainly on the backend in a four-member team at BCS Hackathons. After the 
 
 Professional Committee · Jan 2026 – Present
 
-Helping BCS students connect with career-development opportunities.
-
-- Coordinate career-development events for BCS students, managing speaker outreach, logistics, and promotion in partnership with the VP Professional.
+- Coordinate career-development events for BCS students, including speaker outreach, logistics, and promotion.
 
 ### Unilever
 
-Future Leaders Program – Supply Chain · Aug 2021 – Jul 2024
+Future Leaders Programme – Supply Chain · Aug 2021 – Jul 2024
 
-A three-year management rotation across Integrated Planning, Manufacturing, Customer Service, and Logistics.
-
-- Delivered cross-functional projects, including a Python and Power BI tool that increased service level from **78% to 90%**.
+- Rotated through planning, manufacturing, customer experience, and logistics. Led production teams and process improvements, including a Python and Power BI tool that increased service level from **78% to 90%**.
 
 ## Technical skills
 
-**Languages:** C#, Python, TypeScript / JavaScript, Java, C++, SQL, HTML / CSS.
+**Languages:** C#, Python, TypeScript, JavaScript, Java, C++, SQL, C, Rust, HTML/CSS.
 
-**Frameworks:** .NET, React, Next.js, Django, FastAPI, Node.js / Express.
+**Frameworks & libraries:** .NET, ASP.NET Core, React, Next.js, Django, FastAPI, Node.js/Express, Ruby on Rails, Hotwire, Tailwind CSS, Qt6, OpenCascade, Tokio, React Flow.
 
-**Cloud & tools:** AWS (ECS, S3, RDS, SQS, Kinesis Data Streams), Docker, Bash, Git, GitHub, GitLab, CircleCI.
+**Cloud & infrastructure:** AWS, Docker, ECS, S3, RDS, SQS, Kinesis Data Streams, Floci, Vercel, Raspberry Pi.
 
-**Databases & observability:** PostgreSQL, MySQL, MongoDB, Grafana, Kibana, Loki.
+**Databases & data access:** PostgreSQL, MySQL, MongoDB, DynamoDB, Supabase, PonyORM.
+
+**Testing & tools:** xUnit, JUnit, pytest, Vitest, Playwright, Git, GitHub, GitLab, CircleCI, CI/CD, Postman, Bash.
+
+**Observability:** Grafana, Kibana, Loki, NLog.
+
+**AI tools & platforms:** Claude Code, OpenAI Codex, Cursor, OpenAI API, Databricks model APIs, Google Cloud Vision.

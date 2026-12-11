@@ -123,3 +123,95 @@
 #replay-prompt{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
 #replay-prompt p{font-size:13px;line-height:1.5;margin:0 0 10px}
 #replay-prompt .small-note{font-size:11px;margin:8px 0 0}
+
+/* Direct route and compact portfolio cards */
+.login-card .direct-portfolio{font-size:16px;min-height:56px;margin:18px 0 0;text-align:left}
+.entry-divider{display:flex;align-items:center;gap:12px;margin:22px 0 10px;color:#647563;font-size:10px;font-weight:700;letter-spacing:1.4px}
+.entry-divider::before,.entry-divider::after{content:"";height:1px;background:var(--line);flex:1}
+.login-card .entry-traveler{margin:8px 0 12px}
+.login-card .entry-traveler .avatar-stage{height:84px}
+.login-card .entry-traveler .avatar{transform:scale(.72)}
+.login-card .entry-traveler>strong{font-size:17px;margin:0 0 2px}
+.login-card .adventure-entry{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;font-size:14px;text-align:left}
+.login-card .customize-primary{margin:10px 0 0;background:transparent;border:0;box-shadow:none;font-size:13px;min-height:44px;padding:10px 2px;color:var(--green)}
+.login-card .customize-primary:hover{background:#e9eddf}
+.login-card .entry-note{margin:10px 0 18px!important}
+.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.card-grid-experience{grid-template-columns:minmax(0,1fr)}
+.compact-card{min-width:0;background:#fffdf5;border:1px solid #d5dbc9;border-radius:10px;overflow:hidden;box-shadow:0 3px 12px #2f4b3520}
+.compact-card:focus-within{box-shadow:0 0 0 2px #78966d,0 4px 14px #2f4b3520}
+.card-preview{position:relative;aspect-ratio:16/9;background:#dfe8d9;overflow:hidden;border-bottom:1px solid var(--line)}
+.card-preview img,.card-preview iframe{display:block;width:100%;height:100%;border:0;object-fit:cover}
+.card-preview iframe{pointer-events:none;background:#e2e9dd}
+.card-preview>a{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px;background:linear-gradient(transparent 55%,#1e352a90);color:#fff}
+.card-preview>a span{background:#223b2fcf;border:1px solid #ffffff7a;border-radius:4px;padding:6px 9px;font-size:11px;font-weight:700}
+.card-preview>a:hover span{background:#1b3025}
+.card-copy{padding:18px 18px 8px}
+.card-title-row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.card-title-row h2,#atlas-content .card-title-row h2{font:600 23px/1.25 var(--serif);margin:0;color:var(--ink)}
+.card-period{font-size:12px;color:var(--muted);white-space:nowrap;padding-top:4px}
+.card-subtitle,#atlas-content .card-subtitle{font-size:13px!important;line-height:1.5!important;color:var(--green);font-weight:700;margin:5px 0 7px!important}
+.card-summary,#atlas-content .card-summary{font-size:14px!important;line-height:1.6!important;color:var(--ink);margin:0 0 8px!important}
+.card-links{padding:0 18px 12px}
+.card-links .content-links{margin:0;gap:8px}
+.card-links .content-links a{font-size:12px;min-height:40px;padding:8px 10px}
+.card-details,#atlas-content .card-details,.chapter .card-details{margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:#f4f5e9}
+.card-details summary,#atlas-content .card-details summary,.chapter .card-details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:10px 18px;cursor:pointer;color:var(--green);font:700 13px/1.4 var(--sans)}
+.card-details summary::-webkit-details-marker{display:none}
+.card-details summary:hover{background:#e7eddd}
+.card-details summary:focus-visible{outline:3px solid #966238;outline-offset:-4px}
+.card-details summary span{font-size:20px;line-height:1;font-weight:400}
+.card-details[open] summary span{transform:rotate(45deg)}
+.card-details-body{padding:4px 18px 18px;border-top:1px solid var(--line)}
+.card-details-body h3{font:700 13px/1.5 var(--sans);margin:14px 0 8px;color:var(--ink)}
+.card-highlights{padding-left:20px;margin:0}
+.card-highlights>li{padding-left:2px;margin:0 0 10px;color:var(--ink)}
+.card-highlights p,.chapter .card-highlights p,#atlas-content .card-highlights p{font-size:13px;line-height:1.6;color:var(--ink);margin:0}
+.card-highlights ul{padding-left:18px;margin:7px 0}
+.card-details .tags{margin-top:14px}
+.card-grid-experience .compact-card{border-left:4px solid var(--green)}
+.card-grid-experience .card-copy{padding:16px 18px 8px}
+.card-grid-activities .card-copy{padding-bottom:8px}
+@media(max-width:760px){.card-grid{grid-template-columns:minmax(0,1fr)}.card-title-row{flex-wrap:wrap;gap:2px}.card-period{white-space:normal;padding-top:0}.login-card .direct-portfolio{font-size:15px}.card-preview{aspect-ratio:16/8}}
+@media(min-width:761px){.landing{padding-left:clamp(28px,5vw,90px);padding-right:clamp(28px,5vw,90px);gap:24px}.landing .welcome{flex:1;min-width:0}.landing .login-card{width:min(410px,42vw)}}
+.card-preview iframe{width:160%;height:160%;transform:scale(.625);transform-origin:top left}
+/* Compact cards share one spacing rhythm; activities and experience use full-width rows. */
+.card-grid-activities{grid-template-columns:minmax(0,1fr)}
+.card-grid-activities .compact-card{border-left:4px solid var(--green)}
+.compact-card .card-copy{padding:20px 22px 16px;text-align:left}
+.card-grid-activities .card-copy{display:flex;align-items:flex-start;gap:18px}
+.card-text{min-width:0;flex:1}
+.team-logo{display:block;width:64px;height:64px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
+.compact-card .card-title-row{gap:12px}
+.compact-card .card-period{font-size:14px;line-height:1.4}
+.compact-card .card-subtitle,#atlas-content .compact-card .card-subtitle{font-size:15px!important;line-height:1.5!important;margin:6px 0 8px!important}
+.compact-card .card-summary,#atlas-content .compact-card .card-summary{font-size:16px!important;line-height:1.6!important;max-width:none;margin:0!important}
+.card-stack{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.card-stack span{display:inline-block;background:#e7eddd;border:1px solid #cfdbc7;border-radius:4px;padding:4px 8px;color:#31543b;font:600 13px/1.4 var(--sans)}
+.compact-card .card-links{padding:0 22px 16px}
+.compact-card .card-links .content-links a{font-size:14px;min-height:44px}
+.compact-card .card-details summary,#atlas-content .compact-card .card-details summary,.chapter .compact-card .card-details summary{font-size:15px;min-height:50px;padding:12px 22px}
+.compact-card .card-details-body{padding:6px 22px 20px;text-align:left}
+.compact-card .card-details-body p,#atlas-content .compact-card .card-details-body p,.chapter .compact-card .card-details-body p{font-size:16px;line-height:1.65;max-width:none;margin:0 0 10px;color:var(--ink)}
+.compact-card .card-details-body h3{font:700 16px/1.45 var(--sans);margin:0 0 8px;color:var(--ink)}
+.card-detail-section{padding:16px 0 4px;border-top:1px solid var(--line)}
+.card-detail-section:first-child{border-top:0}
+.compact-card .card-details-body>p+.card-detail-section{margin-top:8px}
+.compact-card .card-details-body ul{margin:6px 0 12px;padding-left:24px}
+.compact-card .card-details-body li{font-size:16px;line-height:1.65;margin-bottom:6px}
+@media(max-width:760px){.compact-card .card-copy{padding:18px 18px 14px}.card-grid-activities .card-copy{gap:12px}.team-logo{width:52px;height:52px}.compact-card .card-links{padding:0 18px 14px}.compact-card .card-details summary,#atlas-content .compact-card .card-details summary,.chapter .compact-card .card-details summary{padding:12px 18px}.compact-card .card-details-body{padding:6px 18px 18px}.compact-card .card-title-row{flex-wrap:wrap}.compact-card .card-period{padding-top:0}}
+/* The portfolio opens first; Mintvale is an explicit alternate route. */
+#atlas.recruiter-atlas{padding-top:30px}
+#atlas .atlas-heading{display:block;padding-bottom:24px;margin-bottom:24px}
+#atlas .atlas-heading-copy{margin-bottom:20px}
+#atlas .atlas-heading h2{margin:8px 0 0}
+.world-invite{display:grid;grid-template-columns:220px minmax(0,1fr) auto;align-items:stretch;min-height:132px;overflow:hidden;border:1px solid #a8bba2;border-radius:8px;background:#e7efdf;box-shadow:0 4px 14px #2f4b3518;color:var(--ink)}
+.world-invite:hover{background:#edf4e7;box-shadow:0 8px 22px #2f4b3526;transform:translateY(-2px)}
+.world-invite:focus-visible{outline:3px solid #966238;outline-offset:4px}
+.world-invite-art{display:block;min-height:100%;background:url('assets/mintvale.svg') center/cover;border-right:1px solid #a8bba2}
+.world-invite-copy{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:18px 24px}
+.world-invite-copy strong{font:600 20px/1.25 var(--serif)}
+.world-invite-description{font-size:14px;line-height:1.5;color:#425c49}
+.world-invite-action{align-self:center;white-space:nowrap;padding:18px 26px 18px 12px;font-size:15px;color:var(--green)}
+.world-invite:hover .world-invite-action{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){#atlas.recruiter-atlas{padding-top:22px}#atlas .atlas-heading{padding-bottom:20px;margin-bottom:20px}#atlas .atlas-heading-copy{margin-bottom:16px}.world-invite{grid-template-columns:90px minmax(0,1fr);min-height:144px}.world-invite-art{grid-row:1 / span 2}.world-invite-copy{padding:14px 14px 4px;gap:5px}.world-invite-copy strong{font-size:17px}.world-invite-copy>span{font-size:13px}.world-invite-action{grid-column:2;justify-self:start;padding:4px 14px 14px;font-size:14px}}

@@ -1,0 +1,24 @@
+{
+  "order": 1,
+  "title": "UBC Biomedical Engineering Student Team",
+  "subtitle": "Software Developer · MOSS",
+  "logo": {"src": "https://github.com/UBCMint.png?size=128", "alt": "UBC MINT logo"},
+  "period": "Sep 2026 – Present",
+  "summary": "Building an open-source brain-computer interface platform for visual EEG and EMG signal-processing pipelines.",
+  "tags": ["Rust", "Tokio", "Next.js", "React Flow", "Docker"],
+  "sections": [
+    {
+      "title": "Apple Silicon support",
+      "body": "Restored Docker builds and backend startup on Apple Silicon across **two Rust services** by aligning embedded-Python dependencies, removing Intel-specific paths, and patching native dependencies for ARM Linux."
+    },
+    {
+      "title": "Pipeline editing",
+      "body": "Moved graph validation to stream startup, rebuilt WebSocket payloads from the current configuration, and blocked structural edits during active streams, with **five regression tests**."
+    },
+    {
+      "title": "Preserving unsaved work",
+      "body": "Prevented unsaved pipeline loss when navigating back from Chart Preview by synchronizing modal visibility with browser history and guarding against duplicate navigation requests."
+    }
+  ],
+  "links": [{"label": "GitHub", "url": "https://github.com/UBCMint/fullstack-moss-app"}]
+}

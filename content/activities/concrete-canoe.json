@@ -1,0 +1,20 @@
+{
+  "order": 2,
+  "title": "UBC Concrete Canoe",
+  "subtitle": "Software Developer · NABIL",
+  "logo": {"src": "https://github.com/UBC-Concrete-Canoe.png?size=128", "alt": "UBC Concrete Canoe logo"},
+  "period": "Sep 2026 – Present",
+  "summary": "Developing an in-house C++ hull-design application with Qt6 and OpenCascade.",
+  "tags": ["C++", "Qt6", "OpenCascade"],
+  "sections": [
+    {
+      "title": "Interactive hull editing",
+      "body": "Connected Qt mouse events to OpenCascade control-point selection and converted 2D drag movements into camera-relative 3D coordinate updates."
+    },
+    {
+      "title": "Viewport controls",
+      "body": "Implemented distinct selection, point-movement, and camera-navigation modes to route input to the appropriate editing operation."
+    }
+  ],
+  "links": [{"label": "GitHub", "url": "https://github.com/UBC-Concrete-Canoe/nabil-app"}]
+}

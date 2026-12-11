@@ -1,6 +1,6 @@
-# Mintvale — charrmint’s world
+# Rutherford Calawagan’s portfolio
 
-**Welcome to my home instance.**
+The portfolio opens directly to the About section, with Projects, Experience, Teams, and the résumé available from the section navigation. A visible Mintvale card offers an optional RPG-style version of the same portfolio.
 
 Mintvale is the personal portfolio of **Rutherford Calawagan**, a software engineer focused on backend services and databases, and a longtime MMORPG player known online as **charrmint**.
 
@@ -14,17 +14,18 @@ Inspired by the familiarity of an MMO hometown, the site turns a portfolio into 
 - **Finish at the campfire.** Completing all five stories brings the village characters together and unlocks the post office and the in-game World Atlas shortcut.
 - **Start again.** A new adventure resets progress and opens character customization without a page reload.
 
-For a direct look at the work, **View portfolio** opens the World Atlas immediately. It presents all sections and the résumé without the game progression or NPCs.
+Project, experience, and team cards expand individually when readers want more detail. The portfolio remains accessible from the village through the persistent **Back to portfolio** link.
 
 ## Featured projects
 
+- **[OneKare](https://github.com/charrmint/nw-jrvh)** — a hackathon-built daycare application platform with provider-specific workflows. [Devpost](https://devpost.com/software/onekare).
 - **[Rep-Pilot](https://github.com/charrmint/Rep-Pilot)** — workout tracking and deterministic progression recommendations. [Live app](https://rep-pilot.vercel.app/).
 - **[FoodRadar](https://github.com/charrmint/FoodRadar)** — a food inventory prototype with camera-assisted scanning, built at BCS Hackathons and expanded afterward.
 - **[JobTrackerApp](https://github.com/charrmint/JobTrackerApp)** — a Java desktop application for organizing a job search.
 
 ## How it’s built
 
-The interface uses **HTML, CSS, and vanilla JavaScript**, with SVG scenery and shared coordinates for map landmarks, roads, and character travel. Hash-based routing connects the landing page, village, encounters, and World Atlas.
+The interface uses **HTML, CSS, and vanilla JavaScript**, with SVG scenery and shared coordinates for map landmarks, roads, and character travel. Hash-based routing opens the portfolio by default and connects the optional village and encounters.
 
 A dependency-free Node.js build validates and combines modular JSON and Markdown content into a static site. Adding portfolio entries expands the relevant pages without adding map locations or changing the progression system.
 

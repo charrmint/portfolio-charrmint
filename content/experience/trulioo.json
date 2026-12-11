@@ -3,7 +3,7 @@
   "title": "Trulioo",
   "subtitle": "Software Engineer Intern · Vancouver, BC",
   "period": "May 2026 – Present",
-  "summary": "Improving service performance, observability, and modernization across .NET systems.",
+  "summary": "Performance and reliability work across .NET services, SDKs, and AWS workflows.",
   "tags": [
     "React",
     "TypeScript",
@@ -13,7 +13,15 @@
   "sections": [
     {
       "title": "Encryption performance",
-      "body": "Reduced peak memory use by **80.4%** and encryption/decryption time by **50%** in an internal encryption library by precomputing message size and replacing intermediate streams with one preallocated buffer."
+      "body": "Reduced peak memory use by **80.4%** and encryption/decryption time by **49.2%** in an internal C# encryption library by precomputing message size and replacing intermediate streams with one preallocated buffer."
+    },
+    {
+      "title": "SDK endpoint failover",
+      "body": "Improved endpoint failover across **12 consuming services** by modernizing **two C# SDKs** with managed HTTP clients and a configured connection lifetime, allowing new connections to refresh DNS resolution."
+    },
+    {
+      "title": "Local integration testing",
+      "body": "Reduced local analytics setup time from **45 to 10 minutes** by adding Floci-based AWS service emulation. Enabled end-to-end testing of SQS ingestion and Kinesis Data Streams publishing across **four repositories**."
     },
     {
       "title": "Workflow observability",
@@ -25,7 +33,15 @@
     },
     {
       "title": "Service modernization",
-      "body": "Automated .NET 8-to-10 modernization across **7 services**, updated **20+ dependencies**, and remediated **30+ vulnerabilities** with a reusable coding-agent SKILL that generated review-ready merge requests."
+      "body": "Automated .NET 8-to-10 modernization across **7 services**, updated **20+ dependencies**, and remediated **30+ vulnerabilities** with a reusable coding-agent workflow that generated review-ready merge requests."
+    },
+    {
+      "title": "DynamoDB and queue efficiency",
+      "body": "Reduced DynamoDB load and freed command queue capacity across four AWS regions, saving up to **28 requests** and **200 seconds of combined queue slot time per callback**, by lowering the asynchronous context-claim retry limit from 10 to 3 after analyzing Grafana retry counts."
+    },
+    {
+      "title": "Regional callback routing",
+      "body": "Eliminated redundant callback processing for a vendor accounting for **70% of requests** by generating region-specific callback URLs from job metadata. Cut regional executions by **75%** and avoided **nine DynamoDB retries per callback**."
     }
   ]
 }

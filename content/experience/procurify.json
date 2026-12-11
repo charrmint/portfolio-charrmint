@@ -3,7 +3,7 @@
   "title": "Procurify",
   "subtitle": "Software Engineer Intern · Vancouver, BC",
   "period": "Sep 2025 – Apr 2026",
-  "summary": "Faster exports, lower memory use, and more reliable integration workflows, alongside customer-facing React features.",
+  "summary": "Improved export speed and memory use, fixed integration races, and shipped billing features.",
   "tags": [
     "React",
     "TypeScript",
@@ -26,7 +26,7 @@
     },
     {
       "title": "Customer-facing features",
-      "body": "Shipped React features and supporting APIs for account management and troubleshooting, collaborating with senior engineers, product, and design."
+      "body": "Improved billing transparency by building APIs that evaluated permissions across assigned group roles and surfaced each user’s Pro or Basic billing tier through React indicators. Also shipped account-management and troubleshooting features with senior engineers, product, and design."
     }
   ]
 }

@@ -21,6 +21,21 @@ function validate(item,file){
  (item.sections||[]).forEach(s=>{if(!s||typeof s!=='object')fail(file,'section must be an object');string(s.title,file,'section title',true);string(s.body,file,'section body',true);});
  (item.links||[]).forEach(l=>{if(!l||typeof l!=='object')fail(file,'link must be an object');string(l.label,file,'link label',true);if(!safeURL(l.url))fail(file,'link URL must use https, http, mailto, tel, or a local path');});
  if(item.image){string(item.image.alt,file,'image alt',true);if(!safeURL(item.image.src)||/^(mailto:|tel:)/i.test(item.image.src))fail(file,'invalid image URL');}
+ if(item.logo){
+  if(typeof item.logo!=='object'||Array.isArray(item.logo))fail(file,'logo must be an object');
+  string(item.logo.alt,file,'logo alt',true);
+  if(!safeURL(item.logo.src)||!/^https:\/\//i.test(item.logo.src))fail(file,'logo URL must use https');
+ }
+ if(item.preview){
+  if(!item.preview||typeof item.preview!=='object'||Array.isArray(item.preview))fail(file,'preview must be an object');
+  if(!['image','live'].includes(item.preview.kind))fail(file,'preview kind must be image or live');
+  if(!safeURL(item.preview.url)||!/^https:\/\//i.test(item.preview.url))fail(file,'preview URL must use https');
+  string(item.preview.label,file,'preview label');
+  if(item.preview.kind==='image'){
+   string(item.preview.alt,file,'preview alt',true);
+   if(!safeURL(item.preview.src)||!/^https:\/\//i.test(item.preview.src))fail(file,'preview image must use https');
+  }
+ }
 }
 async function localFile(root,relative,file){
  const resolved=path.resolve(root,relative);

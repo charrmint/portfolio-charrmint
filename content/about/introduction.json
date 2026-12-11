@@ -1,30 +1,20 @@
 {
   "order": 1,
-  "title": "Hi, I’m Rutherford.",
-  "subtitle": "Computer science student · Software engineer · Charrmint on GitHub",
-  "summary": "I’m studying Computer Science at the University of British Columbia and working as a Software Engineer Intern at Trulioo. Before software, I spent three years in Unilever’s supply chain leadership program.",
+  "title": "Hi, I’m Ruther.",
+  "subtitle": "CS @UBC · SWE @ Trulioo · Prev @ Procurify/Unilever",
+  "summary": "I’m studying Computer Science at UBC and working as a Software Engineer Intern at Trulioo, where I focus on backend performance and reliability. I also build software with UBC engineering teams and work on projects of my own. Before moving into software, I completed a Mechanical Engineering degree and spent three years in Unilever’s supply chain leadership program.",
   "sections": [
     {
-      "title": "What have I been building?",
-      "body": "My work focuses on backend services and database performance, including optimizing queries, reducing memory use, and improving reliability. I also build customer-facing interfaces with React. Outside my internships, I’ve built a workout tracker, a food inventory prototype, and a desktop job-search organizer."
+      "title": "Work Experience",
+      "body": "At Trulioo and Procurify, I’ve worked on production services, database performance, memory use, and reliability. I’ve also built customer-facing React features and the backend APIs that support them."
     },
     {
-      "title": "What connects my experience?",
-      "body": "At Unilever, I worked across planning, manufacturing, customer service, and logistics. In software, I’ve continued working on practical problems: reducing expensive database queries, improving memory use, and making workflows easier to understand."
+      "title": "Outside Internships",
+      "body": "With UBC engineering teams, I’m contributing to brain-computer interface tooling, hull-design software, and a distributed network-monitoring platform. I’ve also built projects of my own, including RepPilot, a workout tracker with a rules-based progression engine."
     },
     {
-      "title": "Why a little MMO world?",
-      "body": "MMORPGs are a big part of my life, so a village felt like a natural home for my portfolio. I’ve played Guild Wars 2, Allods Online, Final Fantasy XIV, New World, ArcheAge, Ragnarok, and MapleStory, among others. Welcome to my own little corner of that world."
-    }
-  ],
-  "links": [
-    {
-      "label": "GitHub",
-      "url": "https://github.com/charrmint"
-    },
-    {
-      "label": "LinkedIn",
-      "url": "https://www.linkedin.com/in/rutherbc/"
+      "title": "How I got into tech",
+      "body": "I completed a Mechanical Engineering degree before studying Computer Science. I then spent three years in Unilever’s supply chain leadership program, working across planning, manufacturing, customer service, and logistics. That experience shaped how I approach software: understand the constraints, test an improvement, and make sure it works in practice."
     }
   ],
   "image": {
