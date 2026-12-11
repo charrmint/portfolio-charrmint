@@ -1,0 +1,19 @@
+{
+  "order": 3,
+  "title": "UBC Launchpad",
+  "subtitle": "Software Developer",
+  "logo": {"src": "https://github.com/ubclaunchpad.png?size=128", "alt": "UBC Launch Pad logo"},
+  "summary": "Designing a distributed connectivity-monitoring platform with Raspberry Pi probes and a central Python server.",
+  "tags": ["Python", "Docker", "Raspberry Pi"],
+  "sections": [
+    {
+      "title": "Server and probes",
+      "body": "Co-designed the server-probe architecture and relational schema for test assignments and execution reports through HTTP polling."
+    },
+    {
+      "title": "Version traceability",
+      "body": "Designed traceability for distributed test runs by recording installed and executed Git commit SHAs, with GitHub webhooks notifying the server of script updates."
+    }
+  ],
+  "links": [{"label": "GitHub", "url": "https://github.com/ubclaunchpad/connectivity"}]
+}

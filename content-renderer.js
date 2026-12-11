@@ -27,6 +27,16 @@
   }
   const links = items => items?.length?`<div class="content-links">${items.map(l=>safeURL(l.url)?`<a class="secondary" href="${escape(l.url)}">${escape(l.label)} ↗</a>`:'').join('')}</div>`:'';
   function detail(item){return `<h3>${escape(item.title)}</h3>${markdown(item.body)}`;}
+  function compactEntry(item,key){
+    const preview=item.preview;
+    const previewURL=preview&&safeURL(preview.url)?preview.url:null;
+    const previewHTML=previewURL&&key==='projects'?`<div class="card-preview">${preview.kind==='live'?`<iframe src="${escape(previewURL)}" title="${escape(item.title)} live preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`:preview.kind==='image'&&safeURL(preview.src)?`<img src="${escape(preview.src)}" alt="${escape(preview.alt||`${item.title} link preview`)}" loading="lazy">`:''}<a href="${escape(previewURL)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escape(item.title)} ${escape(preview.label||'preview')} in a new tab"><span>${escape(preview.label||'Open project')} ↗</span></a></div>`:'';
+    const sections=item.sections||[];
+    const details=sections.length||item.body?`<details class="card-details"><summary>Read details <span aria-hidden="true">+</span></summary><div class="card-details-body">${item.body?markdown(item.body):''}${sections.map(s=>`<section class="card-detail-section"><h3>${escape(s.title)}</h3>${markdown(s.body)}</section>`).join('')}</div></details>`:'';
+    const logo=key==='activities'&&item.logo&&safeURL(item.logo.src)?`<img class="team-logo" src="${escape(item.logo.src)}" alt="${escape(item.logo.alt)}" loading="lazy">`:'';
+    const tags=item.tags?.length?`<div class="card-stack" aria-label="${key==='activities'?'Tools used':'Technology and skills'}">${item.tags.map(t=>`<span>${escape(t)}</span>`).join('')}</div>`:'';
+    return `<article class="compact-card${key==='projects'?' project-card':''}" data-entry-id="${escape(item.id)}">${previewHTML}<div class="card-copy">${logo}<div class="card-text"><div class="card-title-row"><h2>${escape(item.title)}</h2>${item.period?`<span class="card-period">${escape(item.period)}</span>`:''}</div>${item.subtitle?`<p class="card-subtitle">${escape(item.subtitle)}</p>`:''}${item.summary?`<p class="card-summary">${escape(item.summary)}</p>`:''}${tags}</div></div>${item.links?.length?`<div class="card-links">${links(item.links)}</div>`:''}${details}</article>`;
+  }
   function entry(item,atlas=false){
     const project=item.id?.startsWith('projects-');
     const image=item.image&&safeURL(item.image.src)?`<div class="prototype"><img src="${escape(item.image.src)}" alt="${escape(item.image.alt)}" loading="lazy"></div>`:'';
@@ -38,7 +48,9 @@
   }
   function section(key,atlas=false){
     const entries=root.MINTVALE_CONTENT.collections[key]||[];
-    return entries.length?entries.map(item=>entry(item,atlas)).join(''):'<p class="empty-content">Nothing to share here just yet.</p>';
+    if(!entries.length)return '<p class="empty-content">Nothing to share here just yet.</p>';
+    if(['projects','experience','activities'].includes(key))return `<div class="card-grid card-grid-${key}">${entries.map(item=>compactEntry(item,key)).join('')}</div>`;
+    return entries.map(item=>entry(item,atlas)).join('');
   }
   function bind(container,key){
     const entries=new Map((root.MINTVALE_CONTENT.collections[key]||[]).map(item=>[item.id,item]));

@@ -1,0 +1,32 @@
+{
+  "order": 2,
+  "title": "OneKare",
+  "subtitle": "Hackathon project · Daycare applications",
+  "summary": "Daycare applications in one place, with saved family details and provider-specific submissions.",
+  "preview": {
+    "kind": "image",
+    "url": "https://devpost.com/software/onekare",
+    "src": "https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/005/823/578/datas/medium.png",
+    "alt": "OneKare preview from Devpost",
+    "label": "View on Devpost"
+  },
+  "tags": ["Ruby on Rails", "Hotwire", "Python", "Playwright", "Databricks", "PostgreSQL"],
+  "sections": [
+    {
+      "title": "Daycare applications",
+      "body": "Built a Ruby on Rails and Hotwire platform that centralizes parent and child information for reuse across daycare applications. The application supports provider-specific workflows and status tracking."
+    },
+    {
+      "title": "Form automation",
+      "body": "Used Python and Playwright with Databricks model APIs to map provider form fields to a shared schema. Validated generated mappings and reused them while form structures remained unchanged."
+    },
+    {
+      "title": "Coding-agent assistance",
+      "body": "Implemented the application with substantial coding-agent assistance."
+    }
+  ],
+  "links": [
+    {"label": "GitHub", "url": "https://github.com/charrmint/nw-jrvh"},
+    {"label": "Devpost", "url": "https://devpost.com/software/onekare"}
+  ]
+}

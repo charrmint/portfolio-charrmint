@@ -1,23 +1,35 @@
 {
   "order": 2,
-  "title": "My toolkit",
-  "summary": "Languages, frameworks, and infrastructure from my work and projects.",
+  "title": "Skills",
+  "summary": "Languages, frameworks, infrastructure, and developer tools from my work and projects.",
   "sections": [
     {
       "title": "Languages",
-      "body": "C#, Python, TypeScript / JavaScript, Java, C++, SQL, HTML / CSS."
+      "body": "C#, Python, TypeScript, JavaScript, Java, C++, SQL, C, Rust, HTML / CSS."
     },
     {
-      "title": "Frameworks",
-      "body": ".NET, React, Next.js, Django, FastAPI, Node.js / Express."
+      "title": "Frameworks & libraries",
+      "body": ".NET, ASP.NET Core, React, Next.js, Django, FastAPI, Node.js / Express, Ruby on Rails, Hotwire, Tailwind CSS, Qt6, OpenCascade, Tokio, React Flow."
     },
     {
-      "title": "Cloud & tools",
-      "body": "AWS (ECS, S3, RDS, SQS, Kinesis Data Streams), Docker, Bash, Git, GitHub, GitLab, CircleCI."
+      "title": "Cloud & infrastructure",
+      "body": "AWS (ECS, S3, RDS, SQS, Kinesis Data Streams), Docker, Floci, Vercel, Raspberry Pi."
     },
     {
-      "title": "Databases & observability",
-      "body": "PostgreSQL, MySQL, MongoDB, Grafana, Kibana, Loki."
+      "title": "Databases & data access",
+      "body": "PostgreSQL, MySQL, MongoDB, DynamoDB, Supabase, PonyORM."
+    },
+    {
+      "title": "Testing & developer tools",
+      "body": "xUnit, JUnit, pytest, Vitest, Playwright, Git, GitHub, GitLab, CircleCI, CI/CD, Postman, Bash."
+    },
+    {
+      "title": "Observability",
+      "body": "Grafana, Kibana, Loki, NLog."
+    },
+    {
+      "title": "AI tools & platforms",
+      "body": "Claude Code, OpenAI Codex, Cursor, OpenAI API, Databricks model APIs, Google Cloud Vision."
     }
   ]
 }

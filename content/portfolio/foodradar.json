@@ -1,9 +1,16 @@
 {
-  "order": 2,
+  "order": 3,
   "title": "FoodRadar",
   "subtitle": "Food inventory & camera-assisted scanning",
   "period": "Apr 2025",
-  "summary": "A food inventory prototype built by a four-member team at BCS Hackathons, then expanded with UX refinements and authentication.",
+  "summary": "Food inventory prototype with manual entry and camera-assisted recognition.",
+  "preview": {
+    "kind": "image",
+    "url": "https://github.com/charrmint/FoodRadar",
+    "src": "https://opengraph.githubassets.com/ce628eb41f82505a54c4ec2f0e61f35a241dd0fc51b5429354102b3972868f08/charrmint/FoodRadar",
+    "alt": "FoodRadar repository preview from GitHub",
+    "label": "View on GitHub"
+  },
   "tags": [
     "React",
     "Node.js / Express",
@@ -14,18 +21,18 @@
   "sections": [
     {
       "title": "My contribution",
-      "body": "I worked mainly on the backend during the hackathon as part of a four-member team. After the hackathon, I refined the user experience and added authentication."
+      "body": "I worked mainly on the backend during the hackathon as part of a four-member team. I built inventory REST APIs and secured access with JWT, bcrypt password hashing, route middleware, and custom Google OAuth 2.0 sign-in. After the hackathon, I also refined the user experience."
     },
     {
-      "title": "The experience",
+      "title": "Inventory and scanning",
       "body": "Add and remove inventory items manually, or capture an image with a webcam to receive labels from Google Cloud Vision. The prototype also includes an Ask lookup flow."
     },
     {
-      "title": "Full-stack implementation",
+      "title": "Frontend and backend",
       "body": "React and Chakra UI provide the interface, with Zustand for state management. Express and MongoDB handle backend data, with JWT and Google OAuth authentication."
     },
     {
-      "title": "Prototype boundaries",
+      "title": "Prototype limits",
       "body": "The webcam stands in for an intended fridge-mounted camera. Recognition depends on lighting and image clarity. Returned labels are not filtered specifically for food, so non-food objects may also be suggested."
     }
   ],

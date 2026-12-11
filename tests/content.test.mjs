@@ -31,11 +31,18 @@ test('discovers arbitrary entry counts, orders them, skips drafts, and handles r
  const r=await renderer(data);assert.match(r.section('projects'),/Nothing to share/);
 });
 
-test('per-entry detail IDs remain distinct; Atlas exposes every detail',async t=>{
+test('project cards keep every detail in an independent disclosure in both routes',async t=>{
  const root=await fixture(t);await put(root,'portfolio/second.json',{title:'Second project',sections:[{title:'Design',body:'Design body'},{title:'Testing',body:'Testing body'}]});
  const {data}=await collectContent(root),r=await renderer(data),game=r.section('projects'),atlas=r.section('projects',true);
- assert.match(game,/id="detail-projects-mintvale"/);assert.match(game,/id="detail-projects-second"/);
- assert.match(atlas,/Design body/);assert.match(atlas,/Testing body/);assert.doesNotMatch(atlas,/data-detail-index|npc-sprite/);
+ for(const html of [game,atlas]){assert.equal((html.match(/<details class="card-details">/g)||[]).length,2);assert.match(html,/Design body/);assert.match(html,/Testing body/);assert.doesNotMatch(html,/data-detail-index|npc-sprite/);}
+});
+
+test('link previews only render validated external URLs',async t=>{
+ const root=await fixture(t);
+ await put(root,'portfolio/mintvale.json',{title:'Test project',preview:{kind:'image',url:'https://example.com/project',src:'https://example.com/preview.png',alt:'Project preview'},sections:[{title:'Design',body:'Test detail'}]});
+ let {data}=await collectContent(root);const r=await renderer(data);assert.match(r.section('projects'),/<img src="https:\/\/example.com\/preview.png"/);
+ await put(root,'portfolio/mintvale.json',{title:'Test project',preview:{kind:'image',url:'javascript:alert(1)',src:'https://example.com/preview.png',alt:'Project preview'}});
+ await assert.rejects(collectContent(root),/preview URL must use https/);
 });
 
 test('résumé auto-enables for pasted text or PDF and can be disabled',async t=>{

@@ -12,8 +12,8 @@ const places = {
  education:{name:'Education',place:'The academy',title:'Open a page. Follow an idea.',intro:'Foundations matter most when you put them to work.',xy:[61,32],mobile:[73,25]},
  projects:{name:'Projects',place:'The workshop',title:'A little world, built by hand.',intro:'Inspect Mintvale: an interactive portfolio made with HTML, CSS, JavaScript, and original artwork.',xy:[34,72],mobile:[27,61]},
  experience:{name:'Experience',place:'The guild hall',title:'Good work is a shared quest.',intro:'Choose a commission to see the story behind the work.',xy:[71,50],mobile:[72,51]},
- activities:{name:'Beyond work',place:'The campfire',title:'The side quests matter, too.',intro:'There’s more to a person than a résumé.',xy:[17,79],mobile:[27,82]},
- contact:{name:'Say hello',place:'The post office',title:'The next chapter starts here.',intro:'For a collaboration, a new opportunity, or a shared curiosity.',xy:[67,79],mobile:[73,82]}
+ activities:{name:'Teams & interests',place:'The campfire',title:'The side quests matter, too.',intro:'There’s more to a person than a résumé.',xy:[17,79],mobile:[27,82]},
+ contact:{name:'Contact',place:'The post office',title:'The next chapter starts here.',intro:'For a collaboration, a new opportunity, or a shared curiosity.',xy:[67,79],mobile:[73,82]}
 };
 for(const [key,copy] of Object.entries(portfolio.sections))Object.assign(places[key],copy);
 const keys=Object.keys(places), completed=new Set();
@@ -152,7 +152,7 @@ function renderAtlas(selected){
  if(completed.size===5){atlasSeen=true;$('#atlas-button').classList.remove('atlas-new');$('#atlas-badge').textContent='READY';$('#atlas-button').setAttribute('aria-label','Atlas');}
  document.title='Charrmint’s Portfolio';
 }
-function route(){if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'login';$$('.screen').forEach(s=>s.hidden=s.id!==view);$('#action-bar').hidden=view==='login'||view==='atlas';document.body.classList.toggle('in-adventure',view==='world'||view==='journal');document.body.classList.toggle('reading-atlas',view==='atlas');
+function route(){if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'login';$$('.screen').forEach(s=>s.hidden=s.id!==view);$('#action-bar').hidden=view==='login'||view==='atlas';$('.top-right .portfolio-nav').hidden=view==='atlas';document.body.classList.toggle('in-adventure',view==='world'||view==='journal');document.body.classList.toggle('reading-atlas',view==='atlas');
  document.querySelector('.top-right a').href=view==='atlas'?'#atlas/contact':'#contact';
 
  if(places[k]){currentPlace=k;encountered.add(k);renderEncounter(k);}
