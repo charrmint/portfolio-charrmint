@@ -152,7 +152,7 @@ function renderAtlas(selected){
  if(completed.size===5){atlasSeen=true;$('#atlas-button').classList.remove('atlas-new');$('#atlas-badge').textContent='READY';$('#atlas-button').setAttribute('aria-label','Atlas');}
  document.title='Charrmint’s Portfolio';
 }
-function route(){if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'login';$$('.screen').forEach(s=>s.hidden=s.id!==view);$('#action-bar').hidden=view==='login'||view==='atlas';$('.top-right .portfolio-nav').hidden=view==='atlas';document.body.classList.toggle('in-adventure',view==='world'||view==='journal');document.body.classList.toggle('reading-atlas',view==='atlas');
+function route(){if(!location.hash||location.hash==='#login')history.replaceState(null,'','#atlas/about');if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'atlas';$$('.screen').forEach(s=>s.hidden=s.id!==view);$('#action-bar').hidden=view==='atlas';$('.top-right .portfolio-nav').hidden=view==='atlas';$('#journal-toggle').textContent=view==='atlas'?'View portfolio ↗':'Back to portfolio ←';document.body.classList.toggle('in-adventure',view==='world'||view==='journal');document.body.classList.toggle('reading-atlas',view==='atlas');
  document.querySelector('.top-right a').href=view==='atlas'?'#atlas/contact':'#contact';
 
  if(places[k]){currentPlace=k;encountered.add(k);renderEncounter(k);}
@@ -171,7 +171,7 @@ $('#login-form').onsubmit=e=>{e.preventDefault();newAdventure=false;location.has
 $('#journal-toggle').onclick=()=>{location.hash='atlas';};
 $('#mode-toggle').onclick=()=>{free=!free;update();announce(free?'Explore in any order. Places gain color when visited. The post office opens after all five story visits.':'Your suggested route is highlighted again.');};
 $('#journey-button').onclick=openJourney;$('#atlas-button').onclick=openAtlas;$('#character-button').onclick=openCharacter;
-$('#leave-world').onclick=()=>location.hash='login';$$('[data-section]').forEach(b=>b.onclick=()=>travel(b.dataset.section));
+$('#leave-world').onclick=()=>location.hash='atlas/about';$$('[data-section]').forEach(b=>b.onclick=()=>travel(b.dataset.section));
 $('#customize').onclick=$('#edit-traveler').onclick=openCharacter;
 $('#traveler-name').addEventListener('input',()=>{traveler=$('#traveler-name').value.trim()||'Wandering visitor';$('#entry-name').textContent=traveler;$('#player-name').textContent=traveler;});
 $$('[data-color]').forEach(b=>b.onclick=()=>{document.documentElement.style.setProperty('--cloak',{fern:'#527f64',clay:'#b56e53',iris:'#7b75a5'}[b.dataset.color]);$$('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
@@ -185,7 +185,8 @@ $('.skip').onclick=e=>{e.preventDefault();$('#main').focus();};
 window.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||$('dialog[open]')||$('#action-bar').hidden||e.target.closest('input,textarea,select,[contenteditable]'))return;const actions={'1':openJourney,'2':openCharacter,'3':()=>$('#roll-dice').click(),'4':openAtlas};if(actions[e.key]){e.preventDefault();actions[e.key]();}});
 window.addEventListener('hashchange',route);window.addEventListener('resize',()=>{if(!$('#world').hidden){const wasTraveling=travelTimer!==null,target=currentPlace;cancelTravel();Village.layout();update();placePlayer(currentPlace);if(wasTraveling)arrive(target);}});
 // Personal identity comes from content/site.json; the adventure design stays in code.
-$('.brand-name').textContent='('+portfolio.site.name+')';
+$('.brand-world').textContent=portfolio.site.name;
+$('.brand-name').textContent='Portfolio';
 $('.guide-identity>span:not(.npc-sprite)').firstChild.textContent=portfolio.site.name.toUpperCase();
 $('.atlas-heading .eyebrow').textContent=portfolio.site.name.toUpperCase()+' / PORTFOLIO';
 $('.world-top h1').textContent='Welcome to '+portfolio.site.worldName+'.';
@@ -216,7 +217,7 @@ function restartAdventure(){
  document.documentElement.style.setProperty('--cloak','#527f64');
  $$('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color==='fern')));
  $$('dialog[open]').forEach(dialog=>dialog.close());
- location.hash='login';update();openCharacter();
+ location.hash='world';update();openCharacter();
  announce('New adventure ready. Choose your class and cloak. Your level and visits have been reset.');
 }
 $$('[data-restart]').forEach(button=>button.onclick=restartAdventure);

@@ -200,3 +200,15 @@
 .compact-card .card-details-body ul{margin:6px 0 12px;padding-left:24px}
 .compact-card .card-details-body li{font-size:16px;line-height:1.65;margin-bottom:6px}
 @media(max-width:760px){.compact-card .card-copy{padding:18px 18px 14px}.card-grid-activities .card-copy{gap:12px}.team-logo{width:52px;height:52px}.compact-card .card-links{padding:0 18px 14px}.compact-card .card-details summary,#atlas-content .compact-card .card-details summary,.chapter .compact-card .card-details summary{padding:12px 18px}.compact-card .card-details-body{padding:6px 18px 18px}.compact-card .card-title-row{flex-wrap:wrap}.compact-card .card-period{padding-top:0}}
+/* The portfolio opens first; Mintvale is an explicit alternate route. */
+#atlas .atlas-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,420px);align-items:center;gap:32px}
+.world-invite{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:150px;overflow:hidden;border:1px solid #a8bba2;border-radius:8px;background:#e7efdf;box-shadow:0 4px 14px #2f4b3518;color:var(--ink)}
+.world-invite:hover{background:#edf4e7;box-shadow:0 8px 22px #2f4b3526;transform:translateY(-2px)}
+.world-invite:focus-visible{outline:3px solid #966238;outline-offset:4px}
+.world-invite-art{display:block;min-height:100%;background:url('assets/mintvale.svg') 53% center/cover;border-right:1px solid #a8bba2}
+.world-invite-copy{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:16px 18px}
+.world-invite-copy strong{font:600 18px/1.25 var(--serif)}
+.world-invite-copy>span{font-size:13px;line-height:1.45;color:#425c49}
+.world-invite-copy b{font-size:14px;color:var(--green);margin-top:4px}
+.world-invite:hover b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){#atlas .atlas-heading{grid-template-columns:minmax(0,1fr);gap:18px}.world-invite{grid-template-columns:88px minmax(0,1fr);min-height:126px}.world-invite-copy{padding:14px;gap:5px}.world-invite-copy strong{font-size:17px}.world-invite-copy>span{font-size:13px}}
