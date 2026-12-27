@@ -16,10 +16,12 @@ function validate(item,file){
  for(const key of ['summary','subtitle','period','body','bodyFile'])string(item[key],file,key);
  for(const key of ['draft','placeholder'])if(item[key]!==undefined&&typeof item[key]!=='boolean')fail(file,`${key} must be true or false`);
  if(item.order!==undefined&&(!Number.isFinite(item.order)))fail(file,'order must be a number');
- for(const key of ['tags','sections','links'])array(item[key],file,key);
+ for(const key of ['tags','sections','links','photos','metrics'])array(item[key],file,key);
  (item.tags||[]).forEach(t=>string(t,file,'tag',true));
  (item.sections||[]).forEach(s=>{if(!s||typeof s!=='object')fail(file,'section must be an object');string(s.title,file,'section title',true);string(s.body,file,'section body',true);});
  (item.links||[]).forEach(l=>{if(!l||typeof l!=='object')fail(file,'link must be an object');string(l.label,file,'link label',true);if(!safeURL(l.url))fail(file,'link URL must use https, http, mailto, tel, or a local path');});
+ (item.photos||[]).forEach(p=>{if(!p||typeof p!=='object')fail(file,'photo must be an object');string(p.alt,file,'photo alt',true);string(p.caption,file,'photo caption');if(!safeURL(p.src)||/^(mailto:|tel:)/i.test(p.src))fail(file,'invalid photo URL');});
+ (item.metrics||[]).forEach(m=>{if(!m||typeof m!=='object')fail(file,'metric must be an object');string(m.value,file,'metric value',true);string(m.label,file,'metric label',true);});
  if(item.image){string(item.image.alt,file,'image alt',true);if(!safeURL(item.image.src)||/^(mailto:|tel:)/i.test(item.image.src))fail(file,'invalid image URL');}
  if(item.logo){
   if(typeof item.logo!=='object'||Array.isArray(item.logo))fail(file,'logo must be an object');

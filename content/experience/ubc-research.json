@@ -4,6 +4,10 @@
   "subtitle": "Software Development – Research Assistant · Vancouver, BC",
   "period": "Apr 2025 – Jul 2025",
   "summary": "Built Python pipelines for market-data charts used in CNN training and evaluation.",
+  "metrics": [
+    { "value": "~25%", "label": "faster 60d pipeline" },
+    { "value": "5d & 60d", "label": "CNN market charts" }
+  ],
   "tags": [
     "Machine learning",
     "Data preprocessing"

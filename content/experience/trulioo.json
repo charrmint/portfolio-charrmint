@@ -4,6 +4,12 @@
   "subtitle": "Software Engineer Intern · Vancouver, BC",
   "period": "May 2026 – Present",
   "summary": "Performance and reliability work across .NET services, SDKs, and AWS workflows.",
+  "metrics": [
+    { "value": "−80.4%", "label": "peak memory" },
+    { "value": "−49.2%", "label": "encryption time" },
+    { "value": "45m → 10m", "label": "local setup" },
+    { "value": "−80%", "label": "log disk use" }
+  ],
   "tags": [
     "React",
     "TypeScript",

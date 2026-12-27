@@ -4,6 +4,11 @@
   "subtitle": "Unilever Future Leaders Programme (UFLP) – Supply Chain",
   "period": "Aug 2021 – Jul 2024",
   "summary": "Three-year supply chain rotation across manufacturing, planning, customer service, and logistics.",
+  "metrics": [
+    { "value": "70-person", "label": "floor team led" },
+    { "value": "+19%", "label": "line efficiency" },
+    { "value": "78% → 90%", "label": "service level" }
+  ],
   "tags": [
     "Team leadership",
     "Focused Improvement",

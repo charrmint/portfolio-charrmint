@@ -4,6 +4,11 @@
   "subtitle": "Software Engineer Intern · Vancouver, BC",
   "period": "Sep 2025 – Apr 2026",
   "summary": "Improved export speed and memory use, fixed integration races, and shipped billing features.",
+  "metrics": [
+    { "value": "−99%", "label": "DB queries (3.2k → 14)" },
+    { "value": "−84%", "label": "audit memory" },
+    { "value": "−25%", "label": "export latency" }
+  ],
   "tags": [
     "React",
     "TypeScript",
