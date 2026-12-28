@@ -232,11 +232,11 @@
       { prop: 'treeOak', x: 19.2, y: 2.0, w: 3.6, h: 2.8, solid: [20.0, 3.7, 21.8, 4.6] },
 
       // === BIOME 5 (SOUTH): DEDICATED CAMPFIRE WOODLAND GLADE (Spacious clearing + 4 inspectable team props!) ===
-      { id: 'village-campfire', prop: 'campfire', x: 23.1, y: 29.6, w: 1.8, h: 1.8, light: true, solid: [23.3, 30.1, 24.7, 31.2], interact: { label: 'Rally the Party (Campfire)', kind: 'campfire' }, challenge: 'activities' },
-      { prop: 'bannerGreen', x: 19.4, y: 28.4, w: 1.1, h: 2, solid: [19.6, 29.6, 20.3, 30.2], interact: { label: 'Camp Log · MOSS (UBC BEST)', kind: 'collection-entry', collection: 'activities', index: 0 } },
-      { prop: 'bannerPurple', x: 27.6, y: 28.4, w: 1.1, h: 2, solid: [27.8, 29.6, 28.5, 30.2], interact: { label: 'Camp Log · Concrete Canoe', kind: 'collection-entry', collection: 'activities', index: 1 } },
-      { prop: 'supplyCart', x: 18.8, y: 31.4, w: 2, h: 2, solid: [19.0, 32.1, 20.6, 33.2], interact: { label: 'Camp Log · UBC Launchpad', kind: 'collection-entry', collection: 'activities', index: 2 } },
-      { prop: 'cratesSmall', x: 27.2, y: 31.8, w: 1.8, h: 1.1, solid: [27.3, 32.2, 28.9, 32.8], interact: { label: 'Camp Notes · Interests & BCSSA', kind: 'collection-entry', collection: 'activities', index: 4 } },
+      { id: 'village-campfire', prop: 'campfire', x: 23.1, y: 29.6, w: 1.8, h: 1.8, light: true, solid: [23.3, 30.1, 24.7, 31.2], interact: { label: 'Campfire', kind: 'campfire' }, challenge: 'activities' },
+      { prop: 'bannerGreen', x: 19.4, y: 28.4, w: 1.1, h: 2, solid: [19.6, 29.6, 20.3, 30.2], interact: { label: 'Team', kind: 'collection-entry', collection: 'activities', index: 0 } },
+      { prop: 'bannerPurple', x: 27.6, y: 28.4, w: 1.1, h: 2, solid: [27.8, 29.6, 28.5, 30.2], interact: { label: 'Team', kind: 'collection-entry', collection: 'activities', index: 1 } },
+      { prop: 'supplyCart', x: 18.8, y: 31.4, w: 2, h: 2, solid: [19.0, 32.1, 20.6, 33.2], interact: { label: 'Team', kind: 'collection-entry', collection: 'activities', index: 2 } },
+      { prop: 'cratesSmall', x: 27.2, y: 31.8, w: 1.8, h: 1.1, solid: [27.3, 32.2, 28.9, 32.8], interact: { label: 'Interests', kind: 'collection-entry', collection: 'activities', index: 4 } },
       { prop: 'stump', x: 21.6, y: 30.3, w: 1, h: 1, solid: [21.7, 30.6, 22.4, 31.1] },
       { prop: 'stump', x: 25.4, y: 30.3, w: 1, h: 1, solid: [25.5, 30.6, 26.2, 31.1] },
       { prop: 'fallenLog', x: 23.4, y: 32.1, w: 1.3, h: 1, solid: [23.5, 32.4, 24.5, 32.9] },
@@ -567,11 +567,11 @@
     sanctuary: buildSanctuary(),
     about: buildInterior('about', 'The Cottage Tavern', 'intWood', 'wallWarmTop', 'wallWarmBot', [12.5, 8.8 + OW_SY], [
       { prop: 'rugStraw', x: 6.5, y: 7.4, w: 2.6, h: 2.2 },
-      { prop: 'hearth', x: 2.2, y: 1.2, w: 1.6, h: 1.6, light: true, solid: [2.2, 1.8, 3.8, 2.7], interact: { label: 'Hearth · Journey', kind: 'about-story' } },
-      { prop: 'painting', x: 7.0, y: 0.45, w: 1.8, h: 1.35, interact: { label: 'Framed Portrait · Intro', kind: 'about-intro' } },
+      { prop: 'hearth', x: 2.2, y: 1.2, w: 1.6, h: 1.6, light: true, solid: [2.2, 1.8, 3.8, 2.7], interact: { label: 'Journey', kind: 'about-story' } },
+      { prop: 'painting', x: 7.0, y: 0.45, w: 1.8, h: 1.35, interact: { label: 'Intro', kind: 'about-intro' } },
       { prop: 'curtain', x: 11.0, y: 0.5, w: 2.6, h: 1.1 },
       { prop: 'barCounter', x: 10.6, y: 2.7, w: 3.8, h: 1.2, solid: [10.6, 2.9, 14.4, 3.8] },
-      { prop: 'bookshelfWide', x: 1.4, y: 4.2, w: 2.2, h: 2, solid: [1.5, 4.9, 3.5, 6.1], interact: { label: 'Bookshelf · Skills', kind: 'collection-entry', collection: 'about', index: 1 } },
+      { prop: 'bookshelfWide', x: 1.4, y: 4.2, w: 2.2, h: 2, solid: [1.5, 4.9, 3.5, 6.1], interact: { label: 'Skills', kind: 'collection-entry', collection: 'about', index: 1 } },
       { prop: 'pottedPlant', x: 4.6, y: 1.3, w: 1, h: 1.6, solid: [4.7, 2.1, 5.5, 2.8] },
       { prop: 'tableCandle', x: 10.0, y: 6.0, w: 2.8, h: 1.4, light: true, solid: [10.1, 6.3, 12.7, 7.2] },
       { prop: 'stool', x: 13.0, y: 6.3, w: 1, h: 1, solid: [13.1, 6.5, 13.9, 7.1] }
@@ -586,10 +586,10 @@
       { prop: 'hearth', x: 7.2, y: 1.2, w: 1.6, h: 1.6, light: true, solid: [7.2, 1.8, 8.8, 2.7] },
       { prop: 'weaponRack1', x: 3.4, y: 1.2, w: 2, h: 1.2, solid: [3.5, 1.6, 5.3, 2.3] },
       { prop: 'weaponRack2', x: 10.6, y: 1.2, w: 2, h: 1.2, solid: [10.7, 1.6, 12.5, 2.3] },
-      { prop: 'workTable', x: 1.8, y: 3.2, w: 2.2, h: 1.8, solid: [1.9, 3.8, 3.9, 4.9], interact: { label: 'Bench · Rep-Pilot', kind: 'collection-entry', collection: 'projects', index: 0 } },
-      { prop: 'workTable', x: 1.8, y: 6.2, w: 2.2, h: 1.8, solid: [1.9, 6.8, 3.9, 7.9], interact: { label: 'Bench · OneKare', kind: 'collection-entry', collection: 'projects', index: 1 } },
-      { prop: 'workTable', x: 12.0, y: 3.2, w: 2.2, h: 1.8, solid: [12.1, 3.8, 14.1, 4.9], interact: { label: 'Bench · FoodRadar', kind: 'collection-entry', collection: 'projects', index: 2 } },
-      { prop: 'workTable', x: 12.0, y: 6.2, w: 2.2, h: 1.8, solid: [12.1, 6.8, 14.1, 7.9], interact: { label: 'Bench · JobTracker', kind: 'collection-entry', collection: 'projects', index: 3 } }
+      { prop: 'workTable', x: 1.8, y: 3.2, w: 2.2, h: 1.8, solid: [1.9, 3.8, 3.9, 4.9], interact: { label: 'Project', kind: 'collection-entry', collection: 'projects', index: 0 } },
+      { prop: 'workTable', x: 1.8, y: 6.2, w: 2.2, h: 1.8, solid: [1.9, 6.8, 3.9, 7.9], interact: { label: 'Project', kind: 'collection-entry', collection: 'projects', index: 1 } },
+      { prop: 'workTable', x: 12.0, y: 3.2, w: 2.2, h: 1.8, solid: [12.1, 3.8, 14.1, 4.9], interact: { label: 'Project', kind: 'collection-entry', collection: 'projects', index: 2 } },
+      { prop: 'workTable', x: 12.0, y: 6.2, w: 2.2, h: 1.8, solid: [12.1, 6.8, 14.1, 7.9], interact: { label: 'Project', kind: 'collection-entry', collection: 'projects', index: 3 } }
     ], [
       { id: 'w-maker', sheet: 'Inspector', name: 'The Maker ★', x: 8.0, y: 4.1, dir: 'down', job: 'forging', challenge: 'projects', bark: '“★ Inspect the 4 benches, then Assemble the Blueprint!”' }
     ]),
@@ -597,18 +597,18 @@
       { prop: 'bannerRed', x: 3.0, y: 0.6, w: 1, h: 1.8 },
       { prop: 'bannerGold', x: 12.0, y: 0.6, w: 1, h: 1.8 },
       { prop: 'tableLong', x: 6.0, y: 2.3, w: 4, h: 1.2, solid: [6.0, 2.5, 10.0, 3.4] },
-      { prop: 'chest', x: 2.2, y: 3.6, w: 1.4, h: 1.4, solid: [2.3, 4.0, 3.5, 4.9], interact: { label: 'Trophy · Trulioo', kind: 'collection-entry', collection: 'experience', index: 0 } },
-      { prop: 'chest', x: 12.2, y: 3.6, w: 1.4, h: 1.4, solid: [12.3, 4.0, 13.5, 4.9], interact: { label: 'Trophy · Procurify', kind: 'collection-entry', collection: 'experience', index: 1 } },
-      { prop: 'chest', x: 2.2, y: 6.4, w: 1.4, h: 1.4, solid: [2.3, 6.8, 3.5, 7.7], interact: { label: 'Trophy · UBC Research', kind: 'collection-entry', collection: 'experience', index: 2 } },
-      { prop: 'chest', x: 12.2, y: 6.4, w: 1.4, h: 1.4, solid: [12.3, 6.8, 13.5, 7.7], interact: { label: 'Trophy · Unilever', kind: 'collection-entry', collection: 'experience', index: 3 } }
+      { prop: 'chest', x: 2.2, y: 3.6, w: 1.4, h: 1.4, solid: [2.3, 4.0, 3.5, 4.9], interact: { label: 'Experience', kind: 'collection-entry', collection: 'experience', index: 0 } },
+      { prop: 'chest', x: 12.2, y: 3.6, w: 1.4, h: 1.4, solid: [12.3, 4.0, 13.5, 4.9], interact: { label: 'Experience', kind: 'collection-entry', collection: 'experience', index: 1 } },
+      { prop: 'chest', x: 2.2, y: 6.4, w: 1.4, h: 1.4, solid: [2.3, 6.8, 3.5, 7.7], interact: { label: 'Experience', kind: 'collection-entry', collection: 'experience', index: 2 } },
+      { prop: 'chest', x: 12.2, y: 6.4, w: 1.4, h: 1.4, solid: [12.3, 6.8, 13.5, 7.7], interact: { label: 'Experience', kind: 'collection-entry', collection: 'experience', index: 3 } }
     ], [
       { id: 'g-steward', sheet: 'KnightGold', name: 'The Steward ★', x: 8.0, y: 2.3, dir: 'down', challenge: 'experience', bark: '“★ Triage 3 guild dispatches for the Guild Lantern!”' }
     ]),
     education: buildInterior('education', 'The Academy', 'intCream', 'wallGreenTop', 'wallGreenBot', [33.5, 8.8 + OW_SY], [
-      { prop: 'bookshelfWide', x: 1.5, y: 1.2, w: 2.2, h: 2, solid: [1.6, 1.9, 3.6, 3.1], interact: { label: 'Bookshelves · UBC Courses', kind: 'edu-courses' } },
-      { prop: 'bookshelfWide', x: 12.2, y: 1.2, w: 2.2, h: 2, solid: [12.3, 1.9, 14.3, 3.1], interact: { label: 'Tomes · UP Diliman', kind: 'collection-entry', collection: 'education', index: 1 } },
-      { prop: 'orrery', x: 6.8, y: 3.2, w: 2.4, h: 2.2, light: true, solid: [7.0, 4.1, 9.0, 5.2], challenge: 'education', interact: { label: 'Align Celestial Orrery ★', kind: 'challenge' } },
-      { prop: 'tableLong', x: 2.0, y: 6.3, w: 3.4, h: 1.2, solid: [2.1, 6.5, 5.3, 7.4], interact: { label: 'Study Desk · UBC BCS', kind: 'edu-ubc' } },
+      { prop: 'bookshelfWide', x: 1.5, y: 1.2, w: 2.2, h: 2, solid: [1.6, 1.9, 3.6, 3.1], interact: { label: 'UBC Courses', kind: 'edu-courses' } },
+      { prop: 'bookshelfWide', x: 12.2, y: 1.2, w: 2.2, h: 2, solid: [12.3, 1.9, 14.3, 3.1], interact: { label: 'Education', kind: 'collection-entry', collection: 'education', index: 1 } },
+      { prop: 'orrery', x: 6.8, y: 3.2, w: 2.4, h: 2.2, light: true, solid: [7.0, 4.1, 9.0, 5.2], challenge: 'education', interact: { label: 'Celestial Orrery ★', kind: 'challenge' } },
+      { prop: 'tableLong', x: 2.0, y: 6.3, w: 3.4, h: 1.2, solid: [2.1, 6.5, 5.3, 7.4], interact: { label: 'UBC BCS', kind: 'edu-ubc' } },
       { prop: 'crystalPurple', x: 13.0, y: 6.2, w: 1.2, h: 1.2, light: true, solid: [13.1, 6.6, 14.0, 7.2] },
       { prop: 'crystalBlue', x: 11.4, y: 6.4, w: 1.2, h: 1.2, light: true, solid: [11.5, 6.8, 12.4, 7.4] }
     ], [
@@ -616,9 +616,9 @@
     ]),
     contact: buildInterior('contact', 'The Post Office', 'intWood', 'wallWarmTop', 'wallWarmBot', [30.2, 25.0 + OW_SY], [
       { prop: 'barCounter', x: 5.8, y: 2.7, w: 4.4, h: 1.2, solid: [5.8, 2.9, 10.2, 3.8] },
-      { prop: 'dresser', x: 2.2, y: 4.6, w: 2, h: 2, solid: [2.3, 5.3, 4.1, 6.4], interact: { label: 'Mail Desk · Email & LinkedIn', kind: 'contact-direct' } },
+      { prop: 'dresser', x: 2.2, y: 4.6, w: 2, h: 2, solid: [2.3, 5.3, 4.1, 6.4], interact: { label: 'Email & LinkedIn', kind: 'contact-direct' } },
       { prop: 'pottedPlant', x: 12.2, y: 2.0, w: 1.1, h: 1.8, solid: [12.3, 2.9, 13.1, 3.6] },
-      { prop: 'chestOpen', x: 11.8, y: 5.2, w: 1.5, h: 1.5, solid: [11.9, 5.6, 13.2, 6.5], interact: { label: 'Parcel Chest · GitHub & Code', kind: 'contact-github' } }
+      { prop: 'chestOpen', x: 11.8, y: 5.2, w: 1.5, h: 1.5, solid: [11.9, 5.6, 13.2, 6.5], interact: { label: 'GitHub', kind: 'contact-github' } }
     ], [
       { id: 'p-keeper', sheet: 'Woman', name: 'The Postkeeper', x: 8.0, y: 2.6, dir: 'down', bark: '“You made it! Let’s send a letter to Rutherford!”', inspect: { kind: 'dialogue', title: 'The Postkeeper', role: 'Courier Master', sprite: 'npc-contact', lines: [
         'Inspect the mail desk or click “Quick Read All” in the top-right to grab Rutherford’s email, LinkedIn, and GitHub!'
@@ -1477,6 +1477,7 @@
           msg = 'That log belongs to a different UBC team — try again.';
         }
         draw();
+        if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       }));
       $('#challenge-peek')?.addEventListener('click', () => { closeInspect(); openOverlay('activities'); });
     }
@@ -1853,12 +1854,13 @@
         }
       });
 
-      // Queue doorway [E] prompts (desktop-only) and interactable beacons on the TOP UI layer
-      if (o.door && !isMobileMode()) {
+      // Queue doorway prompts ([E] Enter ... on desktop, ✦ Enter on mobile) and interactable beacons on TOP UI layer
+      if (o.door) {
         const nearDoor = Math.hypot(px - o.door.x, py - o.door.y) < 2.8;
         if (nearDoor) {
           const bounce = Math.sin(tick * 0.14) * 4;
-          uiOverlay.push(() => drawRpgBox(g, o.door.x * ts, (o.door.y - 1.15) * ts + bounce, `[E] ${o.door.label}`, 'prompt', true));
+          const doorPrompt = isMobileMode() ? '✦ Enter' : `[E] ${o.door.label}`;
+          uiOverlay.push(() => drawRpgBox(g, o.door.x * ts, (o.door.y - 1.15) * ts + bounce, doorPrompt, 'prompt', true));
         }
       } else if (o.tag) {
         uiOverlay.push(() => drawRpgBox(g, (o.x + o.w / 2) * ts, (o.y + o.h + 0.28) * ts, o.tag, 'sign'));
@@ -1866,7 +1868,8 @@
 
       if (o.interact || o.challenge) {
         const bx = (o.x + o.w / 2) * ts, by = (o.y + 0.12) * ts + Math.sin(tick * 0.08) * 3;
-        uiOverlay.push(() => drawBeacon(g, bx, by, o.interact?.label || 'Inspect', Boolean(o.challenge)));
+        const lbl = resolveInteractLabel(o.interact);
+        uiOverlay.push(() => drawBeacon(g, bx, by, lbl, Boolean(o.challenge)));
       }
     }
 
@@ -1950,10 +1953,11 @@
     // Sanctuary West Exit Label
     if (sc.exitWest) uiOverlay.push(() => drawRpgBox(g, sc.exitWest[0] * ts + 46, sc.exitWest[1] * ts, '← Mintvale Village', 'prompt'));
 
-    // Desktop-only in-world bouncing [E] Interact prompt above nearby NPCs / props / boat / dock!
-    if (nearPrompt && !isMobileMode()) {
+    // In-world bouncing prompt above nearby NPCs / props / boat / dock ([E] on desktop, ✦ on mobile!)
+    if (nearPrompt) {
       const bounce = Math.sin(tick * 0.14) * 4;
-      uiOverlay.push(() => drawRpgBox(g, nearPrompt.x * ts, nearPrompt.y * ts + bounce, nearPrompt.text, 'prompt', true));
+      const pText = isMobileMode() ? nearPrompt.mobileText : nearPrompt.text;
+      uiOverlay.push(() => drawRpgBox(g, nearPrompt.x * ts, nearPrompt.y * ts + bounce, pText, 'prompt', true));
     }
 
     drawList.sort((a, b) => a.y - b.y);
@@ -2129,6 +2133,20 @@
       const startY = y + h / 2 - ((lines.length - 1) * p.lh) / 2;
       lines.forEach((ln, idx) => g.fillText(ln, tx, Math.round(startY + idx * p.lh)));
     }
+  }
+
+  function resolveInteractLabel(interact) {
+    if (!interact) return 'Inspect';
+    if (interact.kind === 'collection-entry') {
+      const entry = window.MINTVALE_CONTENT?.collections?.[interact.collection]?.[interact.index];
+      if (entry?.title) {
+        if (entry.title === 'University of British Columbia') return interact.collection === 'experience' ? 'UBC Research' : 'UBC';
+        if (entry.title === 'University of the Philippines Diliman') return 'UP Diliman';
+        if (entry.title === 'UBC Biomedical Engineering Student Team') return 'MOSS (UBC BEST)';
+        return entry.title;
+      }
+    }
+    return interact.label || 'Inspect';
   }
 
   function drawBeacon(g, cx, cy, label, isChallenge) {
@@ -2345,14 +2363,14 @@
       const onMoonDock = sceneId === 'sanctuary' && px >= 10.8 && px <= 14.8 && py >= 10.2 && py <= 14.4;
       if (sailing) {
         if (nearPierDock) {
-          best = { label: 'Dock', run: () => interactBoat(), wx: px, wy: py - 1.45, text: '[E] Dock' };
+          best = { label: 'Dock', run: () => interactBoat(), wx: px, wy: py - 1.45, text: '[E] Dock', mobileText: '⚓ Dock' };
         } else {
-          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: '[Space] Fish' };
+          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: '[Space] Fish', mobileText: fishState?.phase === 'bite' ? '✦ Reel In!' : '✦ Fish' };
         }
       } else {
         if (onMoonDock) {
           bestD = 0.5;
-          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: fishState?.phase === 'bite' ? '[Space] Reel In!' : '[E] Fish' };
+          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: fishState?.phase === 'bite' ? '[Space] Reel In!' : '[E] Fish', mobileText: fishState?.phase === 'bite' ? '✦ Reel In!' : '✦ Fish' };
         }
         for (const o of sc.objects) {
           if (o.secret && !o.revealed) continue;
@@ -2363,11 +2381,11 @@
           if (o.interactive) {
             const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
             const rad = o.radius || 2.4;
-            if (d < rad && d < bestD) { bestD = d; best = { label: o.interactive.label, run: o.interactive.run, wx: o.x + o.w / 2, wy: o.y - 0.55, text: '[E] Interact' }; }
+            if (d < rad && d < bestD) { bestD = d; best = { label: o.interactive.label, run: o.interactive.run, wx: o.x + o.w / 2, wy: o.y - 0.55, text: '[E] Interact', mobileText: '✦ Interact' }; }
           }
           if (o.interact) {
             const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
-            if (d < 2.4 && d < bestD) { bestD = d; best = { label: o.interact.label, run: () => o.challenge ? openChallenge(o.challenge) : showInspect(o.interact), wx: o.x + o.w / 2, wy: o.y - 0.85, text: '[E] Interact' }; }
+            if (d < 2.4 && d < bestD) { bestD = d; best = { label: o.interact.label, run: () => o.challenge ? openChallenge(o.challenge) : showInspect(o.interact), wx: o.x + o.w / 2, wy: o.y - 0.85, text: '[E] Interact', mobileText: '✦ Interact' }; }
           }
         }
       }
@@ -2376,13 +2394,13 @@
         if (d < 2.2 && d < bestD) {
           bestD = d;
           const ny = n.y - (n.seated ? 2.35 : (n.epicFlight ? 2.65 : (n.bark ? 2.05 : 1.55)));
-          best = { label: n.name, run: () => n.challenge ? openChallenge(n.challenge) : n.run ? n.run() : showInspect(n.inspect), wx: n.x, wy: ny, text: '[E] Interact' };
+          best = { label: n.name, run: () => n.challenge ? openChallenge(n.challenge) : n.run ? n.run() : showInspect(n.inspect), wx: n.x, wy: ny, text: '[E] Interact', mobileText: '✦ Interact' };
         }
       }
       const prompt = $('#proximity-prompt');
       const touchA = $('#touch-interact');
       nearAction = best ? best.run : null;
-      nearPrompt = (best && !best.isDoor && best.wx !== undefined) ? { x: best.wx, y: best.wy, text: best.text } : null;
+      nearPrompt = (best && !best.isDoor && best.wx !== undefined) ? { x: best.wx, y: best.wy, text: best.text, mobileText: best.mobileText || '✦ Interact' } : null;
       if (prompt) prompt.hidden = true;
       if (touchA) {
         touchA.classList.toggle('ready', Boolean(best));

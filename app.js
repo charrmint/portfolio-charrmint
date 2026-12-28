@@ -456,12 +456,14 @@ $$('[data-restart]').forEach(button=>button.onclick=restartAdventure);
 
 // Time-of-day theme switcher (persisted locally, applies to both portfolio and Mintvale).
 function applyTheme(theme){
- const next=['morning','sunset','night'].includes(theme)?theme:'morning';
+ const next=['morning','sunset','night'].includes(theme)?theme:'night';
  document.documentElement.dataset.theme=next;
+ const tc=document.querySelector('meta[name="theme-color"]');
+ if(tc)tc.setAttribute('content',next==='night'?'#101a16':next==='sunset'?'#f7ede0':'#f5f0df');
  $$('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeSet===next)));
  try{localStorage.setItem('mintvale-theme',next);}catch{}
 }
-applyTheme((()=>{try{return localStorage.getItem('mintvale-theme')||'morning';}catch{return 'morning';}})());
+applyTheme((()=>{try{return localStorage.getItem('mintvale-theme')||'night';}catch{return 'night';}})());
 $$('[data-theme-set]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.themeSet));
 
 // Photo print lightbox for team and internship photos.
@@ -539,4 +541,37 @@ $('#hud-char-btn')?.addEventListener('click',openCharacter);
 $('#journal')?.addEventListener('click',e=>{if(e.target===$('#journal'))location.hash='world';});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#journal').hidden&&!$('dialog[open]'))location.hash='world';});
 window.addEventListener('hashchange',()=>{if(location.hash==='#world'&&window.RpgEngine&&!$('#world').hidden){window.RpgEngine.paintPlayer();}});
+// Copy email to clipboard instead of launching Gmail / mail client on any mailto: link
+document.addEventListener('click', e => {
+ const link = e.target.closest('a[href^="mailto:"]');
+ if (!link) return;
+ e.preventDefault();
+ const email = link.getAttribute('href').replace(/^mailto:/i, '').split('?')[0].trim();
+ if (!email) return;
+ const done = () => {
+  const orig = link.dataset.origLabel || link.textContent;
+  link.dataset.origLabel = orig;
+  link.textContent = `Copied! (${email})`;
+  clearTimeout(link._copyTimer);
+  link._copyTimer = setTimeout(() => { link.textContent = orig; }, 2400);
+  announce(`Copied ${email} to clipboard.`);
+  if (typeof showWorldToast === 'function' && !$('#world')?.hidden) showWorldToast(`📋 Copied ${email} to clipboard!`);
+ };
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+  navigator.clipboard.writeText(email).then(done).catch(() => {
+   const ta = document.createElement('textarea');
+   ta.value = email; ta.style.cssText = 'position:fixed;opacity:0';
+   document.body.appendChild(ta); ta.select();
+   try { document.execCommand('copy'); } catch {}
+   ta.remove(); done();
+  });
+ } else {
+  const ta = document.createElement('textarea');
+  ta.value = email; ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch {}
+  ta.remove(); done();
+ }
+});
+
 if(location.hash==='#world')startWorldRoam();
