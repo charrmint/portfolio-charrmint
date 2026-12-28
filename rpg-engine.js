@@ -343,7 +343,7 @@
         'Every workbench inside the Workshop holds one of Ruther’s shipped projects. Step inside and help assemble the blueprint for a Forge Hammer!'
       ] } },
       { id: 'guild-steward', sheet: 'KnightGold', name: 'The Steward', x: 32.6, y: 17.5, dir: 'down', job: 'patrol', bark: '“Guild Hall boss battle awaits inside!”', waypoints: [[31.8, 17.5], [33.6, 17.5], [32.6, 18.6]], inspect: { kind: 'dialogue', title: 'The Steward', role: 'Guild Quartermaster', sprite: 'npc-experience', lines: [
-        'Trulioo, Procurify, and Unilever trophies line the Guild Hall. Defeat the Production Hydra inside to win the Guild Flame!'
+        'Trulioo, Procurify, UBC Research, and Unilever trophies line the Guild Hall. Defeat the Production Hydra inside to win the Guild Flame!'
       ] } },
       { id: 'post-keeper', sheet: 'Woman', name: 'The Postkeeper', x: 33.4, y: 24.4, dir: 'down', job: 'patrol', bark: '“Bring the Guild Lantern to open the Post Office!”', waypoints: [[33.4, 24.4], [34.4, 25.0]], inspect: { kind: 'dialogue', title: 'The Postkeeper', role: 'Courier Master', sprite: 'npc-contact', lines: [
         'Once you earn the Guild Lantern at the Guild Hall, the Post Office doors swing right open!'
@@ -524,8 +524,8 @@
       { prop: 'tableLong', x: 6.0, y: 2.3, w: 4, h: 1.2, solid: [6.0, 2.5, 10.0, 3.4] },
       { prop: 'chest', x: 2.2, y: 3.6, w: 1.4, h: 1.4, solid: [2.3, 4.0, 3.5, 4.9], interact: { label: 'Trophy · Trulioo', kind: 'collection-entry', collection: 'experience', index: 0 } },
       { prop: 'chest', x: 12.2, y: 3.6, w: 1.4, h: 1.4, solid: [12.3, 4.0, 13.5, 4.9], interact: { label: 'Trophy · Procurify', kind: 'collection-entry', collection: 'experience', index: 1 } },
-      { prop: 'chest', x: 2.2, y: 6.4, w: 1.4, h: 1.4, solid: [2.3, 6.8, 3.5, 7.7], interact: { label: 'Trophy · Unilever', kind: 'collection-entry', collection: 'experience', index: 2 } },
-      { prop: 'statueKnight', x: 12.0, y: 6.0, w: 1.8, h: 1.8, solid: [12.2, 6.8, 13.6, 7.7] }
+      { prop: 'chest', x: 2.2, y: 6.4, w: 1.4, h: 1.4, solid: [2.3, 6.8, 3.5, 7.7], interact: { label: 'Trophy · UBC Research', kind: 'collection-entry', collection: 'experience', index: 2 } },
+      { prop: 'chest', x: 12.2, y: 6.4, w: 1.4, h: 1.4, solid: [12.3, 6.8, 13.5, 7.7], interact: { label: 'Trophy · Unilever', kind: 'collection-entry', collection: 'experience', index: 3 } }
     ], [
       { id: 'g-steward', sheet: 'KnightGold', name: 'The Steward ★', x: 8.0, y: 2.3, dir: 'down', challenge: 'experience', bark: '“★ Triage 3 guild dispatches for the Guild Lantern!”' }
     ]),
