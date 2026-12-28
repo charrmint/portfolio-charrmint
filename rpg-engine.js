@@ -788,6 +788,8 @@
   const keys = new Set();
   const inventory = new Set();
   let equippedItem = null;
+  let dpadDir = null;
+  const isMobileMode = () => window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   let callbacks = { onVisit: () => {}, onToast: () => {}, onQuickRead: () => {}, isContactOpen: () => false, getCloak: () => 'fern', getHat: () => 'none', getAddon: () => 'slime', getClass: () => 'explorer' };
 
   function playChime() {
@@ -827,6 +829,32 @@
     }));
     const prog = $('#hud-progress');
     if (prog) prog.textContent = `${inventory.size} / 5 Items`;
+    // Sync Mobile Equipped Item Circle Button & Expandable 5-Item Tray!
+    const useIcon = $('#touch-use-icon'), useBtn = $('#touch-use'), tray = $('#touch-item-tray');
+    const eq = ITEMS.find(x => x.id === equippedItem);
+    if (useIcon && useBtn) {
+      if (eq) {
+        useIcon.innerHTML = `<img class="touch-pixel-icon" src="${eq.img}" alt="${eq.name}">`;
+        useBtn.classList.add('has-item');
+      } else {
+        useIcon.innerHTML = '⚡';
+        useBtn.classList.remove('has-item');
+      }
+    }
+    if (tray) {
+      tray.innerHTML = ITEMS.map(it => {
+        const owned = inventory.has(it.id), active = equippedItem === it.id;
+        return `<button type="button" class="tray-slot${owned ? ' owned' : ' locked'}${active ? ' active' : ''}" data-tray-item="${it.id}" aria-label="${owned ? it.name : 'Locked item'}">
+          <img class="touch-pixel-icon" src="${it.img}" alt="${it.name}">
+          <span>${owned ? it.short : '???'}</span>
+        </button>`;
+      }).join('');
+      tray.querySelectorAll('[data-tray-item]').forEach(btn => btn.addEventListener('click', () => {
+        toggleEquip(btn.dataset.trayItem);
+        tray.hidden = true;
+        $('#touch-tray-toggle')?.setAttribute('aria-expanded', 'false');
+      }));
+    }
     updateMinimapDots();
   }
 
@@ -1940,19 +1968,40 @@
     g.fillText(text, Math.round(cx), Math.round(cy + 0.5));
   }
 
-  // Authentic 16-Bit RPG Pixel-Bevel Boxes — Bigger, Crisp & Effortless to Read!
+  // Authentic 16-Bit RPG Pixel-Bevel Boxes — Crisp, Auto-Wrapping & Viewport-Clamped on Mobile!
   function drawRpgBox(g, cx, cy, text, style = 'sign', hasPointer = false) {
+    const mobile = isMobileMode();
     const palettes = {
-      speech: { bg: '#fbf3dc', inner: '#e0c48b', border: '#2e1e14', fg: '#24150c', font: '700 13.5px "JetBrains Mono", monospace', h: 32, pad: 24 },
-      sign:   { bg: '#f6ebd0', inner: '#c8a66a', border: '#3a2618', fg: '#26170d', font: '700 12px "JetBrains Mono", monospace', h: 26, pad: 20 },
-      wood:   { bg: '#3b271a', inner: '#6e4c32', border: '#1d120b', fg: '#fff5dc', font: '700 12px "JetBrains Mono", monospace', h: 25, pad: 20 },
-      gold:   { bg: '#5e3a12', inner: '#d9a441', border: '#241407', fg: '#fff6d6', font: '700 12px "JetBrains Mono", monospace', h: 26, pad: 20 },
-      prompt: { bg: '#274632', inner: '#e0b85c', border: '#15251a', fg: '#fff7d8', font: '700 13px "JetBrains Mono", monospace', h: 30, pad: 24 }
+      speech: { bg: '#fbf3dc', inner: '#e0c48b', border: '#2e1e14', fg: '#24150c', font: mobile ? '700 11.5px "JetBrains Mono", monospace' : '700 13.5px "JetBrains Mono", monospace', h: mobile ? 26 : 32, pad: mobile ? 18 : 24, lh: 15 },
+      sign:   { bg: '#f6ebd0', inner: '#c8a66a', border: '#3a2618', fg: '#26170d', font: mobile ? '700 10.5px "JetBrains Mono", monospace' : '700 12px "JetBrains Mono", monospace', h: mobile ? 22 : 26, pad: mobile ? 16 : 20, lh: 14 },
+      wood:   { bg: '#3b271a', inner: '#6e4c32', border: '#1d120b', fg: '#fff5dc', font: mobile ? '700 10.5px "JetBrains Mono", monospace' : '700 12px "JetBrains Mono", monospace', h: mobile ? 22 : 25, pad: mobile ? 14 : 20, lh: 14 },
+      gold:   { bg: '#5e3a12', inner: '#d9a441', border: '#241407', fg: '#fff6d6', font: mobile ? '700 10.5px "JetBrains Mono", monospace' : '700 12px "JetBrains Mono", monospace', h: mobile ? 22 : 26, pad: mobile ? 14 : 20, lh: 14 },
+      prompt: { bg: '#274632', inner: '#e0b85c', border: '#15251a', fg: '#fff7d8', font: mobile ? '700 11.5px "JetBrains Mono", monospace' : '700 13px "JetBrains Mono", monospace', h: mobile ? 26 : 30, pad: mobile ? 18 : 24, lh: 15 }
     };
     const p = palettes[style] || palettes.sign;
     g.font = p.font;
-    const w = Math.ceil(g.measureText(text).width + p.pad), h = p.h;
-    const x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
+    const vw = ($('#rpg-canvas')?.clientWidth) || 375;
+    const maxW = Math.max(150, vw - 24);
+    let lines = [text];
+    if (g.measureText(text).width + p.pad > maxW && text.includes(' ')) {
+      const words = text.split(' ');
+      lines = [];
+      let cur = '';
+      for (const word of words) {
+        const test = cur ? `${cur} ${word}` : word;
+        if (cur && g.measureText(test).width + p.pad > maxW) { lines.push(cur); cur = word; }
+        else cur = test;
+      }
+      if (cur) lines.push(cur);
+    }
+    const maxLineW = Math.max(...lines.map(l => g.measureText(l).width));
+    const w = Math.min(maxW, Math.ceil(maxLineW + p.pad));
+    const h = lines.length > 1 ? Math.ceil(lines.length * p.lh + 14) : p.h;
+    const rawX = Math.round(cx - w / 2);
+    const minClampX = Math.round(camX + 10);
+    const maxClampX = Math.round(camX + vw - w - 10);
+    const x = maxClampX >= minClampX ? Math.max(minClampX, Math.min(maxClampX, rawX)) : rawX;
+    const y = Math.round(cy - h / 2);
 
     // Drop shadow
     g.fillStyle = 'rgba(18, 12, 8, 0.34)';
@@ -1977,7 +2026,7 @@
     }
     // Classic pixel speech pointer triangle
     if (hasPointer) {
-      const px0 = Math.round(cx);
+      const px0 = Math.max(x + 12, Math.min(x + w - 12, Math.round(cx)));
       g.fillStyle = p.border;
       g.fillRect(px0 - 5, y + h - 1, 10, 3);
       g.fillRect(px0 - 3, y + h + 2, 6, 2);
@@ -1988,7 +2037,13 @@
     }
     g.fillStyle = p.fg;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(text, Math.round(cx), Math.round(cy + 0.5));
+    const tx = Math.round(x + w / 2);
+    if (lines.length === 1) {
+      g.fillText(lines[0], tx, Math.round(y + h / 2 + 0.5));
+    } else {
+      const startY = y + h / 2 - ((lines.length - 1) * p.lh) / 2;
+      lines.forEach((ln, idx) => g.fillText(ln, tx, Math.round(startY + idx * p.lh)));
+    }
   }
 
   function drawBeacon(g, cx, cy, label, isChallenge) {
@@ -2033,10 +2088,10 @@
       let ax = 0, ay = 0;
 
       if (!modalOpen && !transitionLock) {
-        if (keys.has('KeyW') || keys.has('ArrowUp')) ay -= 1;
-        if (keys.has('KeyS') || keys.has('ArrowDown')) ay += 1;
-        if (keys.has('KeyA') || keys.has('ArrowLeft')) ax -= 1;
-        if (keys.has('KeyD') || keys.has('ArrowRight')) ax += 1;
+        if (keys.has('KeyW') || keys.has('ArrowUp') || dpadDir === 'up') ay -= 1;
+        if (keys.has('KeyS') || keys.has('ArrowDown') || dpadDir === 'down') ay += 1;
+        if (keys.has('KeyA') || keys.has('ArrowLeft') || dpadDir === 'left') ax -= 1;
+        if (keys.has('KeyD') || keys.has('ArrowRight') || dpadDir === 'right') ax += 1;
         if (ax || ay) target = null;
         else if (target) {
           const dx = target.x - px, dy = target.y - py, dist = Math.hypot(dx, dy);
@@ -2224,6 +2279,7 @@
         }
       }
       const prompt = $('#proximity-prompt');
+      const touchA = $('#touch-interact');
       if (prompt) {
         if (best) {
           nearAction = best.run;
@@ -2231,6 +2287,7 @@
           prompt.hidden = false;
         } else { nearAction = null; prompt.hidden = true; }
       }
+      if (touchA) touchA.classList.toggle('ready', Boolean(best));
     }
 
     drawFrame();
@@ -2244,6 +2301,7 @@
 
   function wireEvents() {
     $('#rpg-canvas')?.addEventListener('click', e => {
+      if (isMobileMode()) return; // On mobile, movement uses the Virtual D-Pad + Circle Action buttons!
       const canvas = $('#rpg-canvas'), sc = SCENES[sceneId];
       if (!canvas || !sc) return;
       const rect = canvas.getBoundingClientRect();
@@ -2294,6 +2352,78 @@
     $('#touch-use')?.addEventListener('click', () => useItem());
     $('#hud-exit-interior')?.addEventListener('click', exitInterior);
     $('#hud-compendium-btn')?.addEventListener('click', openCompendium);
+
+    // Collapsible Mobile Top-Right Menu Drawer (Home, Traveler, Day/Sunset/Night)
+    const hudTop = $('.world-hud-top'), menuToggle = $('#hud-menu-toggle');
+    menuToggle?.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = hudTop?.classList.toggle('menu-open');
+      menuToggle.setAttribute('aria-expanded', String(Boolean(open)));
+    });
+    $('#hud-right')?.addEventListener('click', e => {
+      if (e.target.closest('button, a') && hudTop?.classList.contains('menu-open')) {
+        hudTop.classList.remove('menu-open');
+        menuToggle?.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('click', e => {
+      if (hudTop?.classList.contains('menu-open') && !e.target.closest('.world-hud-top')) {
+        hudTop.classList.remove('menu-open');
+        menuToggle?.setAttribute('aria-expanded', 'false');
+      }
+      const tray = $('#touch-item-tray');
+      if (tray && !tray.hidden && !e.target.closest('.touch-item-cluster')) {
+        tray.hidden = true;
+        $('#touch-tray-toggle')?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Expandable Mobile Item Tray Toggle
+    const trayToggle = $('#touch-tray-toggle');
+    trayToggle?.addEventListener('click', e => {
+      e.stopPropagation();
+      const tray = $('#touch-item-tray');
+      if (!tray) return;
+      tray.hidden = !tray.hidden;
+      trayToggle.setAttribute('aria-expanded', String(!tray.hidden));
+    });
+
+    // Tactile Virtual D-Pad (supports tap AND smooth thumb-slide across directions!)
+    const dpad = $('#mobile-dpad');
+    if (dpad) {
+      let activePtr = null;
+      const setDir = d => {
+        dpadDir = d;
+        dpad.querySelectorAll('.dpad-btn').forEach(b => b.classList.toggle('pressed', b.dataset.dir === d));
+      };
+      const dirFromPoint = (clientX, clientY) => {
+        const r = dpad.getBoundingClientRect();
+        const dx = clientX - (r.left + r.width / 2);
+        const dy = clientY - (r.top + r.height / 2);
+        if (Math.hypot(dx, dy) < 10) return null;
+        return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+      };
+      dpad.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        activePtr = e.pointerId;
+        try { dpad.setPointerCapture(e.pointerId); } catch {}
+        const btn = e.target.closest('.dpad-btn');
+        setDir(btn ? btn.dataset.dir : dirFromPoint(e.clientX, e.clientY));
+      });
+      dpad.addEventListener('pointermove', e => {
+        if (activePtr !== e.pointerId) return;
+        e.preventDefault();
+        setDir(dirFromPoint(e.clientX, e.clientY));
+      });
+      const clearDpad = e => {
+        if (activePtr !== null && e.pointerId !== undefined && activePtr !== e.pointerId) return;
+        activePtr = null;
+        setDir(null);
+      };
+      dpad.addEventListener('pointerup', clearDpad);
+      dpad.addEventListener('pointercancel', clearDpad);
+      window.addEventListener('blur', () => { activePtr = null; setDir(null); });
+    }
 
     window.addEventListener('keydown', e => {
       if ($('#world')?.hidden) return;

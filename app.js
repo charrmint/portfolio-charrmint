@@ -396,7 +396,7 @@ $('#login-form').onsubmit=e=>{e.preventDefault();newAdventure=false;location.has
 $('#mintvale-entry').onclick=e=>{e.preventDefault();enteringMintvale=true;openCharacter();};
 const mobileMintvale=$('#mobile-mintvale');if(mobileMintvale)mobileMintvale.onclick=e=>{e.preventDefault();enteringMintvale=true;openCharacter();};
 $('#journal-toggle').onclick=()=>goHome();
-$$('.brand, .hud-back, .direct-portfolio').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goHome();}));
+$$('.brand, .hud-back, .hud-back-mobile, .direct-portfolio').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goHome();}));
 document.querySelector('.contact-nav a')?.addEventListener('click',e=>{if(document.body.classList.contains('reading-atlas')){e.preventDefault();renderAtlas('contact');}});
 $('#mode-toggle').onclick=()=>{free=!free;update();announce(free?'Explore in any order. Places gain color when visited. The post office opens after all five story visits.':'Your suggested route is highlighted again.');};
 $('#journey-button').onclick=openJourney;$('#atlas-button').onclick=openAtlas;$('#character-button').onclick=openCharacter;
