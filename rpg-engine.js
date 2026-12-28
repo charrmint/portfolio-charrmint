@@ -2388,6 +2388,7 @@
       }
       if (touchA) {
         touchA.classList.toggle('ready', Boolean(best));
+        touchA.classList.toggle('bite-pulse', Boolean(fishState && fishState.phase === 'bite'));
         const modeA = nearPierDock ? 'dock' : (sailing || onMoonDock) ? 'fish' : 'default';
         if (touchA.dataset.mode !== modeA) {
           touchA.dataset.mode = modeA;
@@ -2396,21 +2397,6 @@
             : modeA === 'fish'
               ? '<img class="touch-pixel-icon" src="assets/na/items/rod.png" alt="Fish">'
               : '<span aria-hidden="true">✦</span>';
-        }
-      }
-      if (touchB && touchBIcon) {
-        const modeB = (sailing || onMoonDock) ? 'fish' : (equippedItem || 'none');
-        touchB.classList.toggle('bite-pulse', Boolean(fishState && fishState.phase === 'bite'));
-        if (touchB.dataset.mode !== modeB) {
-          touchB.dataset.mode = modeB;
-          if (modeB === 'fish') {
-            touchBIcon.innerHTML = '<img class="touch-pixel-icon" src="assets/na/items/rod.png" alt="Fish">';
-            touchB.classList.add('has-item');
-          } else {
-            const eq = ITEMS.find(x => x.id === equippedItem);
-            touchBIcon.innerHTML = eq ? `<img class="touch-pixel-icon" src="${eq.img}" alt="${eq.name}">` : '⚡';
-            touchB.classList.toggle('has-item', Boolean(eq));
-          }
         }
       }
     }
