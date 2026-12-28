@@ -16,9 +16,5 @@
       "title": "How I got into tech",
       "body": "I completed a Mechanical Engineering degree before studying Computer Science. I then spent three years in Unilever’s supply chain leadership program, working across planning, manufacturing, customer service, and logistics. That experience shaped how I approach software: understand the constraints, test an improvement, and make sure it works in practice."
     }
-  ],
-  "image": {
-    "src": "images/rutherford-portrait.jpeg",
-    "alt": "Rutherford Calawagan smiling outdoors in a winter jacket"
-  }
+  ]
 }
