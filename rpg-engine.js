@@ -1477,6 +1477,7 @@
           msg = 'That log belongs to a different UBC team — try again.';
         }
         draw();
+        if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       }));
       $('#challenge-peek')?.addEventListener('click', () => { closeInspect(); openOverlay('activities'); });
     }

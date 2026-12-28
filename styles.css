@@ -4300,6 +4300,20 @@ body.in-adventure{
     transform:none!important;
     box-shadow:none!important;
   }
+  .camp-log-btn:hover,
+  .camp-log-btn:focus,
+  .camp-log-btn:focus-visible{
+    border-color:#9e7544!important;
+    outline:none!important;
+    background:#432c1d!important;
+    transform:none!important;
+  }
+  .play-card:focus,
+  .play-card:focus-visible,
+  .challenge-choice:focus,
+  .challenge-choice:focus-visible{
+    outline:none!important;
+  }
 }
 
 @media(max-width:900px),(pointer:coarse){

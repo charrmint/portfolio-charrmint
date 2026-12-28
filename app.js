@@ -456,12 +456,14 @@ $$('[data-restart]').forEach(button=>button.onclick=restartAdventure);
 
 // Time-of-day theme switcher (persisted locally, applies to both portfolio and Mintvale).
 function applyTheme(theme){
- const next=['morning','sunset','night'].includes(theme)?theme:'morning';
+ const next=['morning','sunset','night'].includes(theme)?theme:'night';
  document.documentElement.dataset.theme=next;
+ const tc=document.querySelector('meta[name="theme-color"]');
+ if(tc)tc.setAttribute('content',next==='night'?'#101a16':next==='sunset'?'#f7ede0':'#f5f0df');
  $$('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeSet===next)));
  try{localStorage.setItem('mintvale-theme',next);}catch{}
 }
-applyTheme((()=>{try{return localStorage.getItem('mintvale-theme')||'morning';}catch{return 'morning';}})());
+applyTheme((()=>{try{return localStorage.getItem('mintvale-theme')||'night';}catch{return 'night';}})());
 $$('[data-theme-set]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.themeSet));
 
 // Photo print lightbox for team and internship photos.
