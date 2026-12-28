@@ -4410,8 +4410,11 @@ body.in-adventure .topbar{display:none!important}
 
 /* Comprehensive Night & Sunset Text/Surface Contrast Fixes */
 :root[data-theme="night"] .eyebrow{color:#9bd6ad!important}
-:root[data-theme="night"] dialog .close{color:#e6f0e8}
-:root[data-theme="night"] dialog .close:hover{background:rgba(255,255,255,.1)}
+:root[data-theme="night"] .rpg-inspect-dialog .eyebrow,
+:root[data-theme="night"] #journal .encounter-shell .eyebrow{color:#6e4b2a!important}
+:root[data-theme="night"] dialog:not(.rpg-inspect-dialog) .close{color:#e6f0e8}
+:root[data-theme="night"] dialog:not(.rpg-inspect-dialog) .close:hover{background:rgba(255,255,255,.1)}
+:root[data-theme="night"] .rpg-inspect-dialog .close{color:#3a2310!important;background:#fbf3dc!important}
 :root[data-theme="night"] #character-dialog label,
 :root[data-theme="night"] #character-dialog legend,
 :root[data-theme="night"] #character-dialog strong{color:#ebf2ea}
