@@ -4408,7 +4408,36 @@ body.in-adventure .topbar{display:none!important}
   }
 }
 
-/* Fix Night-Mode Selected Button Contrast in Character Creator + Hide Legacy Skills Section */
+/* Comprehensive Night & Sunset Text/Surface Contrast Fixes */
+:root[data-theme="night"] .eyebrow{color:#9bd6ad!important}
+:root[data-theme="night"] dialog .close{color:#e6f0e8}
+:root[data-theme="night"] dialog .close:hover{background:rgba(255,255,255,.1)}
+:root[data-theme="night"] #character-dialog label,
+:root[data-theme="night"] #character-dialog legend,
+:root[data-theme="night"] #character-dialog strong{color:#ebf2ea}
+:root[data-theme="night"] #character-dialog .small-note,
+:root[data-theme="night"] #character-dialog .access-note,
+:root[data-theme="night"] #character-dialog #class-hint,
+:root[data-theme="night"] #character-dialog .creator-preview>span{color:#b4c9bc}
+:root[data-theme="night"] #character-dialog #flavor-stats>div{
+  background:#1f3329!important;
+  border:1px solid #3c5c4b!important;
+  color:#ebf2ea!important;
+}
+:root[data-theme="night"] #character-dialog #flavor-stats>div span,
+:root[data-theme="night"] #character-dialog #flavor-stats>div small{color:#a8c8b6!important}
+:root[data-theme="night"] #character-dialog #flavor-stats>div strong,
+:root[data-theme="night"] #character-dialog #flavor-stats>div b{color:#ffe699!important}
+:root[data-theme="night"] #character-dialog .swatches button,
+:root[data-theme="night"] #character-dialog .class-picker button{
+  background:#16241d!important;
+  border-color:#3b5849!important;
+  color:#e4efe6!important;
+}
+:root[data-theme="night"] #character-dialog .swatches button:hover,
+:root[data-theme="night"] #character-dialog .class-picker button:hover{
+  background:#22382d!important;
+}
 :root[data-theme="night"] #character-dialog button[aria-pressed="true"]{
   background:#2d5a40!important;
   color:#fff8e0!important;
@@ -4418,6 +4447,20 @@ body.in-adventure .topbar{display:none!important}
 :root[data-theme="night"] #character-dialog button[aria-pressed="true"] strong,
 :root[data-theme="night"] #character-dialog button[aria-pressed="true"] b{
   color:#fff8e0!important;
+}
+:root[data-theme="night"] .theme-switcher button{color:#b9cdc0}
+:root[data-theme="night"] .theme-switcher button[aria-pressed="true"]{
+  background:#2d5a40;
+  color:#fff8e0;
+}
+:root[data-theme="night"] #world .hud-themes button[aria-pressed="true"]{
+  background:#d9a441;
+  color:#1d120b;
+}
+:root[data-theme="sunset"] .eyebrow{color:#8c4b27}
+:root[data-theme="sunset"] #character-dialog #flavor-stats>div{
+  background:#f0dfc6;
+  color:#2b1e14;
 }
 #character-dialog .skill-collection{display:none}
 

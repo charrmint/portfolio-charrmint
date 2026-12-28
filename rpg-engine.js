@@ -1611,6 +1611,20 @@
     if (mm) mm.hidden = id !== 'overworld';
     if (readAll) { readAll.hidden = id === 'overworld' || id === 'sanctuary'; readAll.onclick = () => openOverlay(id); }
     dragonX = px - 1.2; dragonY = py - 1.0;
+    // Snap camera immediately to player spawn on scene change so interiors/overworld never pan from old coords!
+    const canvas = $('#rpg-canvas');
+    if (canvas && canvas.parentElement) {
+      const r = canvas.parentElement.getBoundingClientRect();
+      const vw = Math.max(320, Math.floor(r.width)), vh = Math.max(240, Math.floor(r.height));
+      const outdoor = id === 'overworld' || id === 'sanctuary';
+      const scScale = outdoor
+        ? (vw <= 760 ? 3 : 4)
+        : Math.max(2.5, Math.min(4.2, Math.min((vw - 40) / (sc.cols * T), (vh - 110) / (sc.rows * T))));
+      const ts = Math.round(T * scScale);
+      const ww = sc.cols * ts, wh = sc.rows * ts;
+      camX = ww > vw ? Math.max(0, Math.min(ww - vw, px * ts - vw / 2)) : (ww - vw) / 2;
+      camY = wh > vh ? Math.max(0, Math.min(wh - vh, py * ts - vh / 2)) : (wh - vh) / 2;
+    }
     renderHotbar();
     updateStatsHud();
   }
@@ -1685,14 +1699,17 @@
     const ts = Math.round(T * scale);
     const worldW = sc.cols * ts, worldH = sc.rows * ts;
 
-    // Smooth Follow-Camera (Overworld & Moonlit Sanctuary) or Centered Room (Interiors)
-    if (outdoor) {
-      const tx = Math.max(0, Math.min(Math.max(0, worldW - vw), px * ts - vw / 2));
-      const ty = Math.max(0, Math.min(Math.max(0, worldH - vh), py * ts - vh / 2));
-      camX += (tx - camX) * 0.14;
-      camY += (ty - camY) * 0.14;
+    // Smooth Follow-Camera whenever the world OR interior exceeds the viewport (fixes mobile off-screen interiors!)
+    if (worldW > vw) {
+      const tx = Math.max(0, Math.min(worldW - vw, px * ts - vw / 2));
+      camX += (tx - camX) * 0.16;
     } else {
       camX = (worldW - vw) / 2;
+    }
+    if (worldH > vh) {
+      const ty = Math.max(0, Math.min(worldH - vh, py * ts - vh / 2));
+      camY += (ty - camY) * 0.16;
+    } else {
       camY = (worldH - vh) / 2;
     }
 
@@ -2000,7 +2017,8 @@
     const rawX = Math.round(cx - w / 2);
     const minClampX = Math.round(camX + 10);
     const maxClampX = Math.round(camX + vw - w - 10);
-    const x = maxClampX >= minClampX ? Math.max(minClampX, Math.min(maxClampX, rawX)) : rawX;
+    const onScreen = cx >= camX - 24 && cx <= camX + vw + 24;
+    const x = (onScreen && maxClampX >= minClampX) ? Math.max(minClampX, Math.min(maxClampX, rawX)) : rawX;
     const y = Math.round(cy - h / 2);
 
     // Drop shadow
