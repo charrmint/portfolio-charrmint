@@ -143,24 +143,152 @@ function showReward(k,before){
  $('#reward').hidden=false;
  resumeReward();
 }
+const atlasOrder=['about','experience','projects','activities','education','contact'];
+const creatureIds=['creature-dragon','creature-birds','creature-owl','creature-airship'];
+let atlasRendered=false,atlasObserver=null,creatureTimer=null,creatureIndex=0;
+let scrollTargetP=0,scrollSmoothP=0,walkPhase=0,walkDir=1,scrollRaf=null,scrollWired=false,lastTier=0;
+function scrollProgress(){
+ const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+ return Math.min(1,Math.max(0,window.scrollY/max));
+}
+function journeyTier(p){
+ if(p>=.86)return 5;
+ if(p>=.68)return 4;
+ if(p>=.48)return 3;
+ if(p>=.28)return 2;
+ if(p>=.12)return 1;
+ return 0;
+}
+const tierLabels=['✦ Novice Traveler','✦ Guild Knight · Shield & Armor','✦ Master Artificer · Cog & Forge','✦ Party Leader · Lantern & Slime Pet','✦ Arcane Scholar · Wizard Hat & Tome','✦ Max Level · Radiant Wings'];
+function paintJourney(p,velocity=0){
+ const atlas=$('#atlas');
+ if(!atlas||atlas.hidden)return;
+ atlas.style.setProperty('--scroll-p',p.toFixed(4));
+ const trav=$('#trail-traveler'),legL=$('#trav-leg-l'),legR=$('#trav-leg-r'),armL=$('#trav-arm-l'),armR=$('#trav-arm-r'),rig=$('#trav-rig'),dust=$('#hero-dust');
+ if(trav){
+  const speed=Math.abs(velocity);
+  const walking=speed>0.0005&&!reduced.matches;
+  if(walking){walkDir=velocity>=0?1:-1;walkPhase+=Math.min(0.22,speed*58);}
+  const bob=walking?Math.abs(Math.sin(walkPhase))*-3.5:0;
+  const stride=walking?Math.sin(walkPhase)*18:0;
+  const armSwing=walking?Math.sin(walkPhase)*13:0;
+  if(rig)rig.style.transform=`translateY(${bob.toFixed(1)}px) scaleX(${walkDir})`;
+  if(legL)legL.style.transform=`rotate(${stride.toFixed(1)}deg)`;
+  if(legR)legR.style.transform=`rotate(${(-stride).toFixed(1)}deg)`;
+  if(armL)armL.style.transform=`rotate(${(-armSwing).toFixed(1)}deg)`;
+  if(armR)armR.style.transform=`rotate(${(armSwing*.65).toFixed(1)}deg)`;
+  if(dust)dust.style.opacity=walking?String(Math.min(.75,speed*48)):'0';
+  trav.classList.toggle('is-walking',walking);
+ }
+ const tier=journeyTier(p);
+ if(tier!==lastTier){
+  const prev=lastTier;
+  lastTier=tier;
+  const burst=$('#traveler-burst');
+  if(prev!==0||tier>0){
+   if(burst&&!reduced.matches){burst.classList.remove('pop');void burst.offsetWidth;burst.classList.add('pop');}
+  }
+ }
+ $('#gear-pauldrons')?.classList.toggle('unlocked',tier>=1);
+ $('#gear-shield')?.classList.toggle('unlocked',tier>=1);
+ $('#gear-goggles')?.classList.toggle('unlocked',tier>=2&&tier<4);
+ $('#gear-cog')?.classList.toggle('unlocked',tier>=2&&tier<5);
+ $('#gear-hammer')?.classList.toggle('unlocked',tier===2);
+ $('#gear-lantern')?.classList.toggle('unlocked',tier>=3);
+ $('#gear-slime')?.classList.toggle('unlocked',tier>=3);
+ $('#gear-hat')?.classList.toggle('unlocked',tier>=4);
+ $('#gear-scarf')?.classList.toggle('unlocked',tier>=4);
+ $('#gear-tome')?.classList.toggle('unlocked',tier>=4);
+ $('#gear-runes')?.classList.toggle('unlocked',tier>=4);
+ $('#gear-wings')?.classList.toggle('unlocked',tier>=5);
+ $('#traveler-aura')?.classList.toggle('glowing',tier>=3);
+ const stg=$('#journey-stage');
+ if(stg)stg.textContent=tierLabels[tier];
+}
+function tickJourney(){
+ const diff=scrollTargetP-scrollSmoothP;
+ if(reduced.matches||Math.abs(diff)<0.0005){
+  scrollSmoothP=scrollTargetP;
+  paintJourney(scrollSmoothP,0);
+  scrollRaf=null;
+  return;
+ }
+ scrollSmoothP+=diff*0.12;
+ paintJourney(scrollSmoothP,diff);
+ scrollRaf=requestAnimationFrame(tickJourney);
+}
+function onAtlasScroll(){
+ if($('#atlas').hidden)return;
+ scrollTargetP=scrollProgress();
+ if(!scrollRaf)scrollRaf=requestAnimationFrame(tickJourney);
+}
+function triggerCreature(){
+ if(reduced.matches||document.hidden||$('#atlas').hidden)return;
+ const id=creatureIds[creatureIndex%creatureIds.length];
+ creatureIndex++;
+ const el=$('#'+id);
+ if(!el)return;
+ el.style.setProperty('--creature-y',(10+Math.floor(Math.random()*42))+'vh');
+ el.classList.remove('flying');
+ void el.offsetWidth;
+ el.classList.add('flying');
+}
+function setActiveAtlasNav(key){
+ const nav=$('#atlas-nav');
+ $$('#atlas-nav a').forEach(a=>{
+  const active=a.dataset.atlasKey===key;
+  if(active){
+   a.setAttribute('aria-current','page');
+   if(nav&&window.innerWidth<=860&&nav.scrollWidth>nav.clientWidth){
+    nav.scrollTo({left:Math.max(0,a.offsetLeft-nav.clientWidth/2+a.clientWidth/2),behavior:reduced.matches?'instant':'smooth'});
+   }
+  }else a.removeAttribute('aria-current');
+ });
+}
 function renderAtlas(selected){
- const hasResume=portfolio.resume.enabled,key=selected==='resume'&&hasResume?'resume':places[selected]?selected:'about';
- const atlasKeys=hasResume?[...keys,'resume']:keys;
+ const hasResume=portfolio.resume.enabled;
+ const atlasKeys=hasResume?[...atlasOrder,'resume']:atlasOrder;
+ const key=selected==='resume'&&hasResume?'resume':places[selected]?selected:'about';
  const label=k=>k==='resume'?portfolio.resume.title:k==='contact'?'Contact':places[k].name;
- $('#atlas-nav').innerHTML=atlasKeys.map(k=>`<a href="#atlas/${k}" ${k===key?'aria-current="page"':''}>${content.escape(label(k))}</a>`).join('');
- $('#atlas-content').innerHTML=`<h1>${content.escape(label(key))}</h1>${key==='resume'?content.resume():content.section(key,true)}`;
+ if(!atlasRendered){
+  $('#atlas-nav').innerHTML=atlasKeys.map((k,i)=>`<a href="#atlas/${k}" data-atlas-key="${k}"><span class="nav-line" aria-hidden="true"></span><span class="nav-num">${String(i+1).padStart(2,'0')}</span><span class="nav-text">${content.escape(label(k))}</span></a>`).join('');
+  $('#atlas-content').innerHTML=atlasKeys.map((k,i)=>`<section class="atlas-chapter" id="chapter-${k}" data-chapter="${k}"><header class="chapter-divider"><span class="chapter-tag">${String(i+1).padStart(2,'0')}</span><h2>${content.escape(label(k))}</h2><span class="chapter-rule" aria-hidden="true"></span></header>${k==='resume'?content.resume():content.section(k,true)}</section>`).join('');
+  atlasRendered=true;
+  if(atlasObserver)atlasObserver.disconnect();
+  atlasObserver=new IntersectionObserver(entries=>{
+   const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+   if(visible.length)setActiveAtlasNav(visible[0].target.dataset.chapter);
+  },{rootMargin:'-18% 0px -65% 0px',threshold:0});
+  $$('.atlas-chapter').forEach(sec=>atlasObserver.observe(sec));
+  if(!scrollWired){
+   window.addEventListener('scroll',onAtlasScroll,{passive:true});
+   window.addEventListener('resize',onAtlasScroll,{passive:true});
+   scrollWired=true;
+  }
+  if(!creatureTimer){
+   setTimeout(triggerCreature,2600);
+   creatureTimer=setInterval(triggerCreature,16500);
+  }
+ }
+ scrollTargetP=scrollSmoothP=scrollProgress();
+ paintJourney(scrollSmoothP,0);
+ setActiveAtlasNav(key);
+ if(selected){
+  const target=$('#chapter-'+key);
+  if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'}));
+ }
  if(completed.size===5){atlasSeen=true;$('#atlas-button').classList.remove('atlas-new');$('#atlas-badge').textContent='READY';$('#atlas-button').setAttribute('aria-label','Atlas');}
  document.title='Charrmint’s Portfolio';
 }
 function route(){if(!location.hash||location.hash==='#login')history.replaceState(null,'','#atlas/about');if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'atlas';$$('.screen').forEach(s=>s.hidden=s.id!==view);$('#action-bar').hidden=view==='atlas';$('.top-right .portfolio-nav').hidden=view==='atlas';$('#journal-toggle').textContent=view==='atlas'?'View portfolio ↗':'Back to portfolio ←';document.body.classList.toggle('in-adventure',view==='world'||view==='journal');document.body.classList.toggle('reading-atlas',view==='atlas');
- document.querySelector('.top-right a').href=view==='atlas'?'#atlas/contact':'#contact';
+ document.querySelector('.contact-nav a').href=view==='atlas'?'#atlas/contact':'#contact';
 
  if(places[k]){currentPlace=k;encountered.add(k);renderEncounter(k);}
  if(view==='world'){update();placePlayer(currentPlace);}
  document.title='Charrmint’s Portfolio';
  if(view!=='world'){clearTimeout(rewardTimer);rewardTimer=null;$('#reward').hidden=true;}
- if(view==='atlas')renderAtlas(k.split('/')[1]);
- window.scrollTo(0,0);(view==='journal'?$('#chapter'):view==='atlas'?$('#atlas-content'):$('#main')).focus({preventScroll:true});
+ if(view==='atlas'){renderAtlas(k.split('/')[1]);}
+ else{window.scrollTo(0,0);(view==='journal'?$('#chapter'):$('#main')).focus({preventScroll:true});}
  if(view==='world'&&celebrationPending&&$('#reward').hidden){celebrationPending=false;$('#celebration-dialog').showModal();}
 }
 function openAtlas(){if(completed.size===5){location.hash='atlas';}else{$('#atlas-info-copy').textContent=`You’re Level ${level()}, with ${completed.size} of 5 skills discovered.`;$('#atlas-info').showModal();}}
@@ -169,6 +297,7 @@ function openCharacter(){$('#traveler-name').value=traveler==='Wandering visitor
 function openJourney(){if(location.hash==='#world'){$('#guide-title').focus();$('#guide').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});}else location.hash='world';}
 $('#login-form').onsubmit=e=>{e.preventDefault();newAdventure=false;location.hash='world';};
 $('#mintvale-entry').onclick=e=>{e.preventDefault();enteringMintvale=true;openCharacter();};
+const mobileMintvale=$('#mobile-mintvale');if(mobileMintvale)mobileMintvale.onclick=e=>{e.preventDefault();enteringMintvale=true;openCharacter();};
 $('#journal-toggle').onclick=()=>{location.hash='atlas';};
 $('#mode-toggle').onclick=()=>{free=!free;update();announce(free?'Explore in any order. Places gain color when visited. The post office opens after all five story visits.':'Your suggested route is highlighted again.');};
 $('#journey-button').onclick=openJourney;$('#atlas-button').onclick=openAtlas;$('#character-button').onclick=openCharacter;
@@ -190,7 +319,7 @@ window.addEventListener('hashchange',route);window.addEventListener('resize',()=
 $('.brand-world').textContent=portfolio.site.name;
 $('.brand-name').textContent='Portfolio';
 $('.guide-identity>span:not(.npc-sprite)').firstChild.textContent=portfolio.site.name.toUpperCase();
-$('.atlas-heading .eyebrow').textContent=portfolio.site.name.toUpperCase()+' / PORTFOLIO';
+const atlasEyebrow=$('.atlas-heading .eyebrow');if(atlasEyebrow)atlasEyebrow.textContent=portfolio.site.name.toUpperCase()+' / PORTFOLIO';
 $('.world-top h1').textContent='Welcome to '+portfolio.site.worldName+'.';
 $('.map-label strong').textContent=portfolio.site.worldName+' Village';
 update();route();
@@ -223,3 +352,26 @@ function restartAdventure(){
  announce('New adventure ready. Choose your class and cloak. Your level and visits have been reset.');
 }
 $$('[data-restart]').forEach(button=>button.onclick=restartAdventure);
+
+// Time-of-day theme switcher (persisted locally, applies to both portfolio and Mintvale).
+function applyTheme(theme){
+ const next=['morning','sunset','night'].includes(theme)?theme:'morning';
+ document.documentElement.dataset.theme=next;
+ $$('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeSet===next)));
+ try{localStorage.setItem('mintvale-theme',next);}catch{}
+}
+applyTheme((()=>{try{return localStorage.getItem('mintvale-theme')||'morning';}catch{return 'morning';}})());
+$$('[data-theme-set]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.themeSet));
+
+// Photo print lightbox for team and internship photos.
+document.addEventListener('click',e=>{
+ const trigger=e.target.closest('[data-photo-src]');
+ if(!trigger)return;
+ const dialog=$('#photo-lightbox');
+ if(!dialog)return;
+ $('#lightbox-img').src=trigger.dataset.photoSrc;
+ $('#lightbox-img').alt=trigger.dataset.photoAlt||'';
+ $('#lightbox-caption').textContent=trigger.dataset.photoCaption||'';
+ dialog.showModal();
+});
+$('#photo-lightbox')?.addEventListener('click',e=>{if(e.target===$('#photo-lightbox'))$('#photo-lightbox').close();});
