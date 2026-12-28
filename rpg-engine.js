@@ -28,6 +28,12 @@
     return copy.slice(0, Math.min(count, copy.length));
   }
 
+  function shuffleOptions(list, correctIdx) {
+    const tagged = list.map((text, idx) => ({ text, ok: idx === correctIdx }));
+    const shuffled = pickRandom(tagged, tagged.length);
+    return { items: shuffled.map(x => x.text), idx: shuffled.findIndex(x => x.ok) };
+  }
+
   const CHALLENGES = {
     about: {
       title: 'The Regular’s Bet',
@@ -42,7 +48,9 @@
         { q: 'Which game genre inspired Mintvale’s village layout?', hint: 'Inspect the Hearth & Interests!', choices: ['Racing simulators', 'MMORPGs (Guild Wars 2, FFXIV, Ragnarok & MapleStory)', 'Turn-based card games'], answer: 1 },
         { q: 'Which sports does Ruther enjoy socially away from work?', hint: 'Check Interests in the Campfire Glade!', choices: ['Golf, badminton, tennis & table tennis', 'Ice hockey & curling', 'Surfing & kayaking'], answer: 0 },
         { q: 'Which personal workout-tracking project connects to Ruther’s interest in working out?', hint: 'Check Outside Internships in the Hearth!', choices: ['FoodRadar', 'Rep-Pilot', 'OneKare'], answer: 1 },
-        { q: 'Which observability tools are listed in Ruther’s Cottage Skills bookshelf?', hint: 'Inspect the Skills Bookshelf!', choices: ['Grafana, Kibana, Loki & NLog', 'Splunk, Datadog & Nagios', 'New Relic & AppDynamics'], answer: 0 }
+        { q: 'Which observability tools are listed in Ruther’s Cottage Skills bookshelf?', hint: 'Inspect the Skills Bookshelf!', choices: ['Grafana, Kibana, Loki & NLog', 'Splunk, Datadog & Nagios', 'New Relic & AppDynamics'], answer: 0 },
+        { q: 'Which city is Ruther based in while studying CS at UBC & interning at Trulioo?', hint: 'Check the Cottage Portrait & Experience!', choices: ['Vancouver, BC', 'Toronto, ON', 'Montreal, QC'], answer: 0 },
+        { q: 'Which databases & cloud tools are part of Ruther’s backend toolkit?', hint: 'Inspect the Skills Bookshelf!', choices: ['PostgreSQL, MongoDB, DynamoDB & AWS (ECS, S3, SQS, Kinesis)', 'Oracle DB, IBM Db2 & Azure Synapse', 'Cassandra, Neo4j & DigitalOcean'], answer: 0 }
       ]
     },
     projects: {
@@ -1163,9 +1171,12 @@
     if (roomKey === 'education') { openOrreryDial(); return; }
     if (roomKey === 'activities') { openCampfireBuilder(); return; }
 
-    // 1. COTTAGE TAVERN: Visual Emerald-Felt Tavern Card Wager Table (3 random hands from 6 factual questions)!
+    // 1. COTTAGE TAVERN: Visual Emerald-Felt Tavern Card Wager Table (3 random hands from 8 factual questions, shuffled choices)!
     const c = window.ContentRenderer;
-    const steps = rolledSteps || pickRandom(ch.steps, 3);
+    const steps = rolledSteps || pickRandom(ch.steps, 3).map(st => {
+      const s = shuffleOptions(st.choices, st.answer);
+      return { ...st, choices: s.items, answer: s.idx };
+    });
     if (stepIdx >= steps.length) { showWinModal(roomKey); return; }
     const step = steps[stepIdx];
     const suits = ['♠', '♦', '♣'];
@@ -1272,7 +1283,10 @@
       { bug: 'A race condition is corrupting concurrent integration-status updates!', opts: ['Add random sleep timers', 'Ignore duplicate webhooks', 'Add row-level locking with PonyORM get_for_update() (Procurify)'], ans: 2, crit: 'Row-Lock Counter! −40 CRIT!' },
       { bug: 'Supply-chain service level is stuck at 78% with manual reporting bottlenecks!', opts: ['Ignore customer alerts', 'Send more spreadsheets', 'Build Project Snowden + Python/Power BI automation (Unilever: 78% → 90%)'], ans: 2, crit: 'Unilever Analytics Finisher! −40 CRIT!' }
     ];
-    const waves = pickRandom(wavePool, 3);
+    const waves = pickRandom(wavePool, 3).map(w => {
+      const s = shuffleOptions(w.opts, w.ans);
+      return { ...w, opts: s.items, ans: s.idx };
+    });
     let wave = 0, heroHp = 100, bossHp = 120, log = 'A wild Production Hydra blocks the Guild Hall! Choose the right real fix to strike!';
     function draw() {
       const w = waves[wave];
@@ -1326,13 +1340,18 @@
     const radii = [94, 66, 38];
     const cols = ['#e0b85c', '#9ad8f0', '#d8a6ff'];
     const names = ['Outer Ring', 'Middle Ring', 'Inner Ring'];
-    const rings = picked.map((r, i) => ({
-      ...r,
-      label: `${names[i]} · ${r.label}`,
-      cur: (i === 0 && isDev) ? r.ans : ((r.ans + 1 + (i % 2)) % r.opts.length),
-      r: radii[i],
-      col: cols[i]
-    }));
+    const rings = picked.map((r, i) => {
+      const s = shuffleOptions(r.opts, r.ans);
+      return {
+        ...r,
+        opts: s.items,
+        ans: s.idx,
+        label: `${names[i]} · ${r.label}`,
+        cur: (i === 0 && isDev) ? s.idx : ((s.idx + 1 + (i % 2)) % s.items.length),
+        r: radii[i],
+        col: cols[i]
+      };
+    });
     let msg = isDev ? '💡 Developer Perk: Outer Ring pre-aligned!' : '';
     function draw() {
       const aligned = rings.filter(r => r.cur === r.ans).length;
@@ -2434,8 +2453,19 @@
     });
 
     $('#proximity-btn')?.addEventListener('click', () => { if (nearAction) nearAction(); });
-    $('#touch-interact')?.addEventListener('click', () => { if (nearAction) nearAction(); else callbacks.onToast('Walk closer to a doorway, NPC, or prop to interact!'); });
-    $('#touch-use')?.addEventListener('click', () => useItem());
+    // True multi-touch pointerdown for Mobile Circle A (Interact) & B (Use Item / Wind-Dash)!
+    // Fires immediately even while the left thumb is holding & sliding the Virtual D-Pad!
+    $('#touch-interact')?.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (nearAction) nearAction();
+      else callbacks.onToast('Walk closer to a doorway, NPC, or prop to interact!');
+    });
+    $('#touch-use')?.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      useItem();
+    });
     $('#hud-exit-interior')?.addEventListener('click', exitInterior);
     $('#hud-compendium-btn')?.addEventListener('click', openCompendium);
 
