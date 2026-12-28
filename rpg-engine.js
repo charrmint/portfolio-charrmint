@@ -1853,12 +1853,13 @@
         }
       });
 
-      // Queue doorway [E] prompts (desktop-only) and interactable beacons on the TOP UI layer
-      if (o.door && !isMobileMode()) {
+      // Queue doorway prompts ([E] Enter ... on desktop, ✦ Enter on mobile) and interactable beacons on TOP UI layer
+      if (o.door) {
         const nearDoor = Math.hypot(px - o.door.x, py - o.door.y) < 2.8;
         if (nearDoor) {
           const bounce = Math.sin(tick * 0.14) * 4;
-          uiOverlay.push(() => drawRpgBox(g, o.door.x * ts, (o.door.y - 1.15) * ts + bounce, `[E] ${o.door.label}`, 'prompt', true));
+          const doorPrompt = isMobileMode() ? '✦ Enter' : `[E] ${o.door.label}`;
+          uiOverlay.push(() => drawRpgBox(g, o.door.x * ts, (o.door.y - 1.15) * ts + bounce, doorPrompt, 'prompt', true));
         }
       } else if (o.tag) {
         uiOverlay.push(() => drawRpgBox(g, (o.x + o.w / 2) * ts, (o.y + o.h + 0.28) * ts, o.tag, 'sign'));
@@ -1950,10 +1951,11 @@
     // Sanctuary West Exit Label
     if (sc.exitWest) uiOverlay.push(() => drawRpgBox(g, sc.exitWest[0] * ts + 46, sc.exitWest[1] * ts, '← Mintvale Village', 'prompt'));
 
-    // Desktop-only in-world bouncing [E] Interact prompt above nearby NPCs / props / boat / dock!
-    if (nearPrompt && !isMobileMode()) {
+    // In-world bouncing prompt above nearby NPCs / props / boat / dock ([E] on desktop, ✦ on mobile!)
+    if (nearPrompt) {
       const bounce = Math.sin(tick * 0.14) * 4;
-      uiOverlay.push(() => drawRpgBox(g, nearPrompt.x * ts, nearPrompt.y * ts + bounce, nearPrompt.text, 'prompt', true));
+      const pText = isMobileMode() ? nearPrompt.mobileText : nearPrompt.text;
+      uiOverlay.push(() => drawRpgBox(g, nearPrompt.x * ts, nearPrompt.y * ts + bounce, pText, 'prompt', true));
     }
 
     drawList.sort((a, b) => a.y - b.y);
@@ -2345,14 +2347,14 @@
       const onMoonDock = sceneId === 'sanctuary' && px >= 10.8 && px <= 14.8 && py >= 10.2 && py <= 14.4;
       if (sailing) {
         if (nearPierDock) {
-          best = { label: 'Dock', run: () => interactBoat(), wx: px, wy: py - 1.45, text: '[E] Dock' };
+          best = { label: 'Dock', run: () => interactBoat(), wx: px, wy: py - 1.45, text: '[E] Dock', mobileText: '⚓ Dock' };
         } else {
-          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: '[Space] Fish' };
+          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: '[Space] Fish', mobileText: fishState?.phase === 'bite' ? '✦ Reel In!' : '✦ Fish' };
         }
       } else {
         if (onMoonDock) {
           bestD = 0.5;
-          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: fishState?.phase === 'bite' ? '[Space] Reel In!' : '[E] Fish' };
+          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: fishState?.phase === 'bite' ? '[Space] Reel In!' : '[E] Fish', mobileText: fishState?.phase === 'bite' ? '✦ Reel In!' : '✦ Fish' };
         }
         for (const o of sc.objects) {
           if (o.secret && !o.revealed) continue;
@@ -2363,11 +2365,11 @@
           if (o.interactive) {
             const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
             const rad = o.radius || 2.4;
-            if (d < rad && d < bestD) { bestD = d; best = { label: o.interactive.label, run: o.interactive.run, wx: o.x + o.w / 2, wy: o.y - 0.55, text: '[E] Interact' }; }
+            if (d < rad && d < bestD) { bestD = d; best = { label: o.interactive.label, run: o.interactive.run, wx: o.x + o.w / 2, wy: o.y - 0.55, text: '[E] Interact', mobileText: '✦ Interact' }; }
           }
           if (o.interact) {
             const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
-            if (d < 2.4 && d < bestD) { bestD = d; best = { label: o.interact.label, run: () => o.challenge ? openChallenge(o.challenge) : showInspect(o.interact), wx: o.x + o.w / 2, wy: o.y - 0.85, text: '[E] Interact' }; }
+            if (d < 2.4 && d < bestD) { bestD = d; best = { label: o.interact.label, run: () => o.challenge ? openChallenge(o.challenge) : showInspect(o.interact), wx: o.x + o.w / 2, wy: o.y - 0.85, text: '[E] Interact', mobileText: '✦ Interact' }; }
           }
         }
       }
@@ -2376,13 +2378,13 @@
         if (d < 2.2 && d < bestD) {
           bestD = d;
           const ny = n.y - (n.seated ? 2.35 : (n.epicFlight ? 2.65 : (n.bark ? 2.05 : 1.55)));
-          best = { label: n.name, run: () => n.challenge ? openChallenge(n.challenge) : n.run ? n.run() : showInspect(n.inspect), wx: n.x, wy: ny, text: '[E] Interact' };
+          best = { label: n.name, run: () => n.challenge ? openChallenge(n.challenge) : n.run ? n.run() : showInspect(n.inspect), wx: n.x, wy: ny, text: '[E] Interact', mobileText: '✦ Interact' };
         }
       }
       const prompt = $('#proximity-prompt');
       const touchA = $('#touch-interact');
       nearAction = best ? best.run : null;
-      nearPrompt = (best && !best.isDoor && best.wx !== undefined) ? { x: best.wx, y: best.wy, text: best.text } : null;
+      nearPrompt = (best && !best.isDoor && best.wx !== undefined) ? { x: best.wx, y: best.wy, text: best.text, mobileText: best.mobileText || '✦ Interact' } : null;
       if (prompt) prompt.hidden = true;
       if (touchA) {
         touchA.classList.toggle('ready', Boolean(best));
