@@ -3176,7 +3176,9 @@ body.in-adventure .topbar{display:none!important}
 }
 
 #world .rpg-hotbar{
-  border-radius:4px;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:5px;
   border:3px solid #1d120b;
   background:#3b271a;
   box-shadow:inset 0 0 0 2px #7c5638,0 6px 0 rgba(16,10,6,.5);
@@ -3184,12 +3186,15 @@ body.in-adventure .topbar{display:none!important}
   -webkit-backdrop-filter:none;
 }
 #world .hotbar-slot{
-  border-radius:3px;
+  width:78px;
+  height:68px;
+  border-radius:4px;
   border:2px solid #24160e;
   background:#523724;
   box-shadow:inset 0 0 0 1px #7c5638;
   color:#f8edd2;
 }
+#world .hotbar-slot small{font-size:10px;font-weight:700}
 #world .hotbar-slot.owned{
   background:#35593f;
   border-color:#24160e;
@@ -3199,8 +3204,8 @@ body.in-adventure .topbar{display:none!important}
   box-shadow:inset 0 0 0 2px #ffe28a,0 0 12px rgba(255,214,102,.45);
 }
 .slot-pixel-icon{
-  width:26px;
-  height:26px;
+  width:32px;
+  height:32px;
   object-fit:contain;
   image-rendering:pixelated;
   filter:drop-shadow(0 2px 0 rgba(0,0,0,.45));
@@ -4031,6 +4036,161 @@ body.in-adventure .topbar{display:none!important}
   --lore-bg:#fcf6e8;--lore-border:#7d3328;--lore-trim:#c9735b;--lore-divider:rgba(125,51,40,.25);
   --lore-crest-bg:#a63429;--lore-accent:#ffe28a;--lore-accent-text:#8a2c20;
   --lore-card:rgba(255,253,248,.9);--lore-tag-bg:#f5e1d5;--lore-btn-bg:#8a2c20;
+}
+
+/* ==========================================================================
+   Phase 3: Live CC0 Character Creator Preview, Outfitter Shop & Mobile Touch Controls
+   ========================================================================== */
+.hero-cc0-preview{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:4px;
+}
+.hero-cc0-sprite{
+  width:72px;
+  height:72px;
+  display:block;
+  background-repeat:no-repeat;
+  background-size:400% 400%;
+  background-position:0 0;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 5px 0 rgba(20,28,22,.32));
+  animation:trav-breathe 2.2s ease-in-out infinite;
+}
+.hero-cc0-pet{
+  width:38px;
+  height:38px;
+  display:block;
+  background-repeat:no-repeat;
+  background-position:0 0;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 3px 0 rgba(20,28,22,.28));
+  animation:pet-bounce 1.5s ease-in-out infinite;
+}
+
+/* Town Square Village Outfitter Shop */
+.shop-grid{display:grid;gap:10px}
+.shop-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 13px;
+  border-radius:5px;
+  border:2px solid #593d28;
+  background:#f6ead0;
+  color:#2b1b11;
+}
+.shop-row.owned{background:#eef5e4;border-color:#2c5e3a}
+.shop-buy-btn{
+  margin-left:auto;
+  flex:none;
+  padding:8px 13px;
+  border-radius:4px;
+  border:2px solid #2e1e14;
+  background:#3b271a;
+  color:#ffe28a;
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:700;
+  box-shadow:0 3px 0 #1c110a;
+  white-space:nowrap;
+}
+.shop-buy-btn:hover{background:#523724;transform:translateY(-1px)}
+.shop-buy-btn.active{background:#2d5a40;color:#fff8dc;border-color:#1c3d2a}
+
+/* Mobile / Touch RPG Action Controls */
+.touch-actions{
+  display:none;
+  position:absolute;
+  right:12px;
+  bottom:78px;
+  z-index:11;
+  flex-direction:column;
+  gap:8px;
+}
+.touch-actions button{
+  padding:9px 14px;
+  border-radius:4px;
+  border:2px solid #1d120b;
+  background:#3b271a;
+  color:#fff4d2;
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:700;
+  box-shadow:inset 0 0 0 2px #d9a441,0 4px 0 rgba(16,10,6,.45);
+}
+@media(max-width:900px),(pointer:coarse){
+  .touch-actions{display:flex}
+  #world .map-tip{display:none}
+}
+
+/* Fix Night-Mode Selected Button Contrast in Character Creator + Hide Legacy Skills Section */
+:root[data-theme="night"] #character-dialog button[aria-pressed="true"]{
+  background:#2d5a40!important;
+  color:#fff8e0!important;
+  border-color:#78c693!important;
+}
+:root[data-theme="night"] #character-dialog button[aria-pressed="true"] small,
+:root[data-theme="night"] #character-dialog button[aria-pressed="true"] strong,
+:root[data-theme="night"] #character-dialog button[aria-pressed="true"] b{
+  color:#fff8e0!important;
+}
+#character-dialog .skill-collection{display:none}
+
+/* Outfitter Shop Inline Message, Mystery Silhouette & Village Records */
+.shop-msg{
+  margin:12px 0 0;
+  min-height:20px;
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:700;
+  color:#8a2a20;
+  text-align:center;
+}
+.shop-row.mystery-row{
+  background:linear-gradient(90deg,#e5d6b0 0%,#efe3c2 100%);
+  border-style:dashed;
+  border-color:#6b4b2a;
+}
+.mystery-sil{filter:brightness(0) opacity(.68)}
+.village-records{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin:10px 0 12px;
+}
+.village-records>div{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  padding:8px 6px;
+  border-radius:5px;
+  border:2px solid #8c704c;
+  background:#efe3c4;
+  text-align:center;
+}
+.village-records strong{
+  font-family:var(--mono);
+  font-size:14px;
+  font-weight:700;
+  color:#2b1a0e;
+  line-height:1.15;
+}
+.village-records span{
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:#6e4b2a;
+}
+@media(max-width:560px){
+  .village-records{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 

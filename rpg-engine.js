@@ -12,79 +12,74 @@
   // COLLECTIBLE CC0 PIXEL ITEMS & 100% VERIFIED PORTFOLIO MINI-CHALLENGES
   // =========================================================================
   const ITEMS = [
-    { id: 'boots', img: 'assets/na/items/swift.png', name: 'Swift Scroll', short: 'Swift', key: '1', room: 'about', desc: '+45% walk speed & golden wind-rings. Press Space to Wind-Dash!' },
+    { id: 'boots', img: 'assets/na/items/swift.png', name: 'Swift Boots', short: 'Boots', key: '1', room: 'about', desc: '+45% walk speed & golden wind-rings. Press Space to Wind-Dash!' },
     { id: 'hammer', img: 'assets/na/items/hammer.png', name: 'Forge Hammer', short: 'Hammer', key: '2', room: 'projects', desc: 'Swing (Space) to smash cracked ore boulders & repair the Harbor Rowboat!' },
-    { id: 'lantern', img: 'assets/na/items/lantern.png', name: 'Guild Flame', short: 'Flame', key: '3', room: 'experience', desc: 'Unlocks Post Office, glows at Night, & lights unlit stone braziers (Space)!' },
+    { id: 'lantern', img: 'assets/na/items/lantern.png', name: 'Guild Torch', short: 'Torch', key: '3', room: 'experience', desc: 'Unlocks Post Office, lights the Night, & ignites stone braziers (Space)!' },
     { id: 'tome', img: 'assets/na/items/tome.png', name: 'Starlight Tome', short: 'Tome', key: '4', room: 'education', desc: 'Orbits in blue runes. Cast (Space) to reveal hidden secret chests!' },
     { id: 'lute', img: 'assets/na/items/lute.png', name: 'Melody Wand', short: 'Wand', key: '5', room: 'activities', desc: 'Play a cozy chiptune (Space) to charm village animals into a parade!' }
   ];
+
+  function pickRandom(arr, count = 3) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, Math.min(count, copy.length));
+  }
 
   const CHALLENGES = {
     about: {
       title: 'The Regular’s Bet',
       npc: 'Tipsy Regular',
+      char: 'OldMan2',
       room: 'The Cottage Tavern',
       reward: 'boots',
-      intro: '“Hic—think you know the innkeeper? Answer 3 quick questions from the Cottage Tavern and my Swift Scroll is yours!”',
+      intro: '“Hic—think you know the innkeeper? Answer 3 quick questions from the Cottage Tavern and my Swift Boots are yours!”',
       steps: [
-        { q: '1. Before studying Computer Science at UBC, what degree did Ruther complete?', hint: 'Check the Framed Portrait & Hearth stories!', choices: ['Civil Engineering', 'Mechanical Engineering', 'Electrical Engineering'], answer: 1 },
-        { q: '2. Before moving into software, which company’s supply chain leadership program did he spend 3 years in?', hint: 'Check the Framed Portrait intro!', choices: ['Unilever', 'Procurify', 'Trulioo'], answer: 0 },
-        { q: '3. Which game genre inspired Mintvale’s village layout?', hint: 'Inspect the Hearth & Interests!', choices: ['Racing simulators', 'MMORPGs (like Ragnarok, MapleStory, GW2 & FFXIV)', 'Turn-based card games'], answer: 1 }
+        { q: 'Before studying Computer Science at UBC, what degree did Ruther complete?', hint: 'Check the Framed Portrait & Hearth stories!', choices: ['Civil Engineering', 'Mechanical Engineering', 'Electrical Engineering'], answer: 1 },
+        { q: 'Before moving into software, which company’s supply chain leadership program did he spend 3 years in?', hint: 'Check the Framed Portrait intro!', choices: ['Unilever', 'Procurify', 'Trulioo'], answer: 0 },
+        { q: 'Which game genre inspired Mintvale’s village layout?', hint: 'Inspect the Hearth & Interests!', choices: ['Racing simulators', 'MMORPGs (Guild Wars 2, FFXIV, Ragnarok & MapleStory)', 'Turn-based card games'], answer: 1 },
+        { q: 'Which sports does Ruther enjoy socially away from work?', hint: 'Check Interests in the Campfire Glade!', choices: ['Golf, badminton, tennis & table tennis', 'Ice hockey & curling', 'Surfing & kayaking'], answer: 0 },
+        { q: 'Which personal workout-tracking project connects to Ruther’s interest in working out?', hint: 'Check Outside Internships in the Hearth!', choices: ['FoodRadar', 'Rep-Pilot', 'OneKare'], answer: 1 },
+        { q: 'Which observability tools are listed in Ruther’s Cottage Skills bookshelf?', hint: 'Inspect the Skills Bookshelf!', choices: ['Grafana, Kibana, Loki & NLog', 'Splunk, Datadog & Nagios', 'New Relic & AppDynamics'], answer: 0 }
       ]
     },
     projects: {
       title: 'Assemble the Blueprint',
       npc: 'The Maker',
+      char: 'Inspector',
       room: 'The Workshop',
-      reward: 'hammer',
-      intro: '“My blueprints got scrambled on the anvil! Match each of Ruther’s 3 projects to the exact stack on its workbench.”',
-      steps: [
-        { q: 'Blueprint 1 · Rep-Pilot (workout tracker with a deterministic progression engine): which stack powers it?', hint: 'Inspect the Rep-Pilot workbench!', choices: ['Next.js, TypeScript, PostgreSQL & Supabase', 'Unity, C# & Blender', 'Django, SQLite & HTMX'], answer: 0 },
-        { q: 'Blueprint 2 · OneKare (daycare applications platform): what powers its web app & form automation?', hint: 'Inspect the OneKare workbench!', choices: ['FastAPI, Go & Redis', 'Ruby on Rails + Hotwire, with Python, Playwright & Databricks', 'PHP & MySQL'], answer: 1 },
-        { q: 'Blueprint 3 · FoodRadar (fridge inventory & webcam scanning project): which backend & vision stack powers it?', hint: 'Inspect the FoodRadar workbench!', choices: ['Express, MongoDB & Google Cloud Vision', 'Spring Boot, Oracle & Mapbox', 'Rust, Tokio & OpenCV'], answer: 0 }
-      ]
+      reward: 'hammer'
     },
     experience: {
-      title: 'Production Incident Triage',
+      title: 'Production Hydra Battle',
       npc: 'The Steward',
+      char: 'KnightGold',
       room: 'The Guild Hall',
-      reward: 'lantern',
-      intro: '“Three urgent guild dispatches just hit the board! Match each real engineering win to the company where Ruther delivered it.”',
-      steps: [
-        { q: 'Dispatch 1: Cut peak memory by 80.4% & encryption time by 49.2% in an internal C# library, and added Floci AWS emulation.', hint: 'Check the Trulioo trophy chest!', choices: ['Trulioo (Software Engineer Intern)', 'Unilever', 'Procurify'], answer: 0 },
-        { q: 'Dispatch 2: Cut database calls by 99% (3,200+ → 14) by removing N+1 queries and reduced audit-log memory by 84%.', hint: 'Check the Procurify trophy chest!', choices: ['UBC', 'Procurify (Software Engineer Intern)', 'Trulioo'], answer: 1 },
-        { q: 'Dispatch 3: Built Project Snowden & a Python + Power BI tool raising service level from 78% to 90% across supply-chain rotations.', hint: 'Check the Unilever trophy chest!', choices: ['Procurify', 'Trulioo', 'Unilever (Supply Chain Leadership Program)'], answer: 2 }
-      ]
+      reward: 'lantern'
     },
     education: {
       title: 'Align the Celestial Orrery',
       npc: 'The Scholar',
+      char: 'SorcererOrange',
       room: 'The Academy',
-      reward: 'tome',
-      intro: '“Help me tune the Academy’s three brass rings to match Rutherford’s real academic background!”',
-      steps: [
-        { q: 'Ring 1 · What degree is Ruther pursuing at UBC (3.8 GPA, Dean’s List)?', hint: 'Inspect the Study Desk!', choices: ['Bachelor of Computer Science (BCS)', 'B.A. in Economics', 'B.Eng. in Civil Engineering'], answer: 0 },
-        { q: 'Ring 2 · At which university did he graduate Magna Cum Laude & ME Class Valedictorian in Mechanical Engineering?', hint: 'Check the Academy Bookshelves!', choices: ['Simon Fraser University', 'University of the Philippines Diliman', 'University of Toronto'], answer: 1 },
-        { q: 'Ring 3 · Which of these is part of his relevant UBC CS coursework?', hint: 'Inspect the Academy Courses!', choices: ['Computer Systems, Hardware & OS, Algorithms & Computer Networking', 'Organic Chemistry & Genetics', 'Film Production & Typography'], answer: 0 }
-      ]
+      reward: 'tome'
     },
     activities: {
       title: 'Rally the Party',
       npc: 'The Wanderer',
+      char: 'Hunter',
       room: 'The Campfire',
-      reward: 'lute',
-      intro: '“Match each UBC student engineering team to what Ruther builds with them to get the campfire roaring!”',
-      steps: [
-        { q: 'Log 1: Open-source brain-computer interface platform for visual EEG & EMG signal pipelines (Rust, Tokio, Next.js, React Flow).', hint: 'Check MOSS (UBC BEST)!', choices: ['MOSS (UBC Biomedical Engineering Student Team)', 'UBC Concrete Canoe', 'UBC BCSSA'], answer: 0 },
-        { q: 'Log 2: In-house C++ hull-design application built with Qt6 and OpenCascade.', hint: 'Check UBC Concrete Canoe!', choices: ['UBC Launchpad', 'UBC Concrete Canoe (NABIL)', 'MOSS'], answer: 1 },
-        { q: 'Log 3: Distributed connectivity-monitoring platform with Raspberry Pi probes and a central Python server.', hint: 'Check UBC Launchpad!', choices: ['UBC Launchpad', 'UBC BCSSA', 'MOSS'], answer: 0 }
-      ]
+      reward: 'lute'
     }
   };
 
   // =========================================================================
   // EXPANDED 48x30 MULTI-BIOME OVERWORLD + 5 PLAYABLE 16x10 INTERIORS
   // =========================================================================
+  const OW_SY = 9; // 9 snowy mountaintop summit rows prepended above the northern village
+
   function buildOverworld() {
     const cols = 48, rows = 36;
     const grid = Array.from({ length: rows }, (_, y) =>
@@ -211,7 +206,7 @@
       { prop: 'lampPost', x: 26.8, y: 12.0, w: 1, h: 1.7, light: true, solid: [27.0, 13.1, 27.5, 13.6] },
       { prop: 'lampPost', x: 20.2, y: 15.8, w: 1, h: 1.7, light: true, solid: [20.4, 16.9, 20.9, 17.4] },
       { prop: 'lampPost', x: 26.8, y: 15.8, w: 1, h: 1.7, light: true, solid: [27.0, 16.9, 27.5, 17.4] },
-      { prop: 'marketStall', x: 17.2, y: 11.4, w: 2.6, h: 1.8, solid: [17.3, 12.1, 19.7, 13.0] },
+      { prop: 'marketStall', x: 17.2, y: 11.4, w: 2.6, h: 1.8, solid: [17.3, 12.1, 19.7, 13.0], radius: 3.0, interactive: { label: 'Visit Village Outfitter Shop', run: () => openShop() } },
       { prop: 'signpost', x: 21.8, y: 16.5, w: 1, h: 1, solid: [22.0, 16.9, 22.6, 17.3], interactive: { label: 'Read Village Signpost', run: () => callbacks.onToast('🪧 NW: Cottage · NE: Academy · SW: Forge Workshop · SE: Guild Hall & Harbor · South: Campfire Glade') } },
       { prop: 'noticeBoard', x: 25.4, y: 16.4, w: 1, h: 1, solid: [25.6, 16.8, 26.2, 17.2] },
 
@@ -332,7 +327,7 @@
 
     // Living Patrolling & Working RPG NPCs (Bounded strictly inside their valid plateaus!)
     const npcs = [
-      { id: 'ruther-garden', sheet: 'Villager4', name: 'Rutherford', x: 7.4, y: 8.2, dir: 'up', job: 'watering', bark: '“Tending the garden! Step inside the Cottage!”', waypoints: [[7.4, 8.2], [6.6, 8.2], [8.6, 8.2]], inspect: { kind: 'dialogue', title: 'Rutherford Calawagan', role: 'Village Host', sprite: 'npc-about', lines: [
+      { id: 'ruther-garden', sheet: 'Villager4', name: 'charrmint', x: 7.4, y: 8.2, dir: 'up', job: 'watering', bark: '“Tending the garden! Step inside the Cottage!”', waypoints: [[7.4, 8.2], [6.6, 8.2], [8.6, 8.2]], inspect: { kind: 'dialogue', title: 'charrmint', role: 'Cottage Gardener', sprite: 'npc-about', lines: [
         'Welcome to Mintvale! Walk up to any house doorway and press E (or click it) to step inside.',
         'Each building has its own room challenge and collectible gear for your hotbar!'
       ] } },
@@ -348,6 +343,7 @@
       { id: 'post-keeper', sheet: 'Woman', name: 'The Postkeeper', x: 33.4, y: 24.4, dir: 'down', job: 'patrol', bark: '“Bring the Guild Lantern to open the Post Office!”', waypoints: [[33.4, 24.4], [34.4, 25.0]], inspect: { kind: 'dialogue', title: 'The Postkeeper', role: 'Courier Master', sprite: 'npc-contact', lines: [
         'Once you earn the Guild Lantern at the Guild Hall, the Post Office doors swing right open!'
       ] } },
+      { id: 'town-outfitter', sheet: 'Villager2', name: 'The Outfitter', x: 18.5, y: 13.5, dir: 'down', bark: '“Got spare Gold? Browse my Outfitter Stall!”', run: () => openShop() },
       { id: 'north-elder', sheet: 'OldMan', name: 'Village Elder', x: 23.5, y: 6.4, dir: 'down', bark: '“Those four braziers… light them all if you want to cross east.”', inspect: { kind: 'dialogue', title: 'Village Elder', role: 'Keeper of Legends', char: 'OldMan', lines: [
         'Trying to get past that stubborn Stone Golem on the east road? You should light those four braziers with the Guild Flame if you want to cross…',
         'Old tales say when all four braziers burn together, the Mintvale Dragon descends to fly at your side!'
@@ -361,21 +357,92 @@
       { x: 24.0, y: 29.8, col: '#ffb84d' }  // Campfire Glade sparks
     ];
 
+    const waterRects = [[37, 22, 48, 30], [40, 7, 45, 11]];
+    const pierRect = [37, 24, 44, 26];
+    const cliffWalls = [
+      // NW Cottage Hill — ALL 4 SIDES enclosed (only wooden stairs at x = 11..12, y = 9 open!)
+      [5.0, 9.0, 10.9, 9.95], [13.1, 9.0, 19.0, 9.95], // South front wall
+      [5.0, 2.0, 19.0, 2.95],                          // North back rim
+      [5.0, 2.0, 5.95, 9.95], [18.05, 2.0, 19.0, 9.95],// West & East cliff edges
+      // NE Enchanted Academy Plateau — ALL 4 SIDES enclosed (only stone stairs at x = 32..33, y = 11 open!)
+      [28.0, 11.0, 31.9, 11.95], [34.1, 11.0, 46.0, 11.95], // South front wall
+      [28.0, 2.0, 46.0, 2.95],                              // North back rim
+      [28.0, 2.0, 28.95, 11.95], [45.05, 2.0, 46.0, 11.95]  // West & East cliff edges
+    ];
+
+    // === PREPEND UNREACHABLE SNOWY MOUNTAINTOP SUMMIT (OW_SY = 9 rows, ZERO STAIRS — FLYING ONLY!) ===
+    const SY = OW_SY;
+    const summitGrid = Array.from({ length: SY }, (_, y) =>
+      Array.from({ length: cols }, (_, x) => {
+        if (x >= 15 && x <= 32 && y >= 1 && y <= 7) {
+          if (y === 7) return x === 15 ? 'cliffGrayL' : x === 32 ? 'cliffGrayR' : 'cliffGrayM';
+          if (y === 1) return x === 15 ? 'cliffGrayTL' : x === 32 ? 'cliffGrayTR' : 'cliffGrayT';
+          if (x === 15) return 'cliffGrayLeft';
+          if (x === 32) return 'cliffGrayRight';
+          return ['snow0', 'snow1', 'snow2'][(x * 7 + y * 13) % 3];
+        }
+        if (y <= 6) return ['snow0', 'snow1', 'snow2'][(x * 5 + y * 11) % 3];
+        return (x + y) % 2 === 0 ? 'darkGrass1' : 'darkGrass2';
+      })
+    );
+    grid.unshift(...summitGrid);
+    for (const d of details) d[1] += SY;
+    for (const o of objects) {
+      o.y += SY;
+      if (o.solid) { o.solid[1] += SY; o.solid[3] += SY; }
+      if (o.door) o.door.y += SY;
+    }
+    for (const n of npcs) {
+      n.y += SY;
+      if (n.waypoints) n.waypoints = n.waypoints.map(([wx, wy]) => [wx, wy + SY]);
+    }
+    for (const sm of smokes) sm.y += SY;
+    for (const wr of waterRects) { wr[1] += SY; wr[3] += SY; }
+    pierRect[1] += SY; pierRect[3] += SY;
+    for (const cw of cliffWalls) { cw[1] += SY; cw[3] += SY; }
+
+    // Sheer 4-sided Snowy Mountaintop Cliffs (ZERO stairs — only Celestial Wings can soar over!)
+    cliffWalls.push(
+      [15.0, 7.0, 33.0, 7.95], [15.0, 1.0, 33.0, 1.95],
+      [15.0, 1.0, 15.95, 7.95], [32.05, 1.0, 33.0, 7.95]
+    );
+    // Snowy Mountaintop Props, Snow Pines, Ice Crystals & Roaring Summit Hearth
+    objects.push(
+      { prop: 'treeSnowCluster', x: 16.2, y: 1.4, w: 3.6, h: 2.8, solid: [16.9, 3.0, 19.2, 3.9] },
+      { prop: 'treeSnowCluster', x: 28.2, y: 1.4, w: 3.6, h: 2.8, solid: [28.9, 3.0, 31.2, 3.9] },
+      { prop: 'treeSnowPine', x: 16.4, y: 4.3, w: 2.8, h: 2.4, solid: [17.0, 5.7, 18.6, 6.5] },
+      { prop: 'treeSnowPine', x: 28.8, y: 4.3, w: 2.8, h: 2.4, solid: [29.4, 5.7, 31.0, 6.5] },
+      { prop: 'treeSnowPine', x: 5.0, y: 1.4, w: 3.2, h: 2.6, solid: [5.8, 3.0, 7.6, 3.8] },
+      { prop: 'treeSnowCluster', x: 10.2, y: 2.0, w: 3.6, h: 2.8, solid: [11.0, 3.6, 13.2, 4.4] },
+      { prop: 'treeSnowCluster', x: 35.0, y: 1.8, w: 3.6, h: 2.8, solid: [35.8, 3.4, 38.0, 4.2] },
+      { prop: 'treeSnowPine', x: 40.6, y: 2.2, w: 3.2, h: 2.6, solid: [41.4, 3.8, 43.2, 4.6] },
+      { prop: 'crystalBlue', x: 20.6, y: 2.8, w: 1.2, h: 1.2, light: true, lightRadius: 3.2 },
+      { prop: 'crystalPurple', x: 26.2, y: 2.8, w: 1.2, h: 1.2, light: true, lightRadius: 3.2 },
+      { prop: 'crystalBlue', x: 20.4, y: 5.5, w: 1.1, h: 1.1, light: true, lightRadius: 2.8 },
+      { prop: 'crystalPurple', x: 26.5, y: 5.5, w: 1.1, h: 1.1, light: true, lightRadius: 2.8 },
+      { prop: 'campfireRoaring', x: 23.1, y: 5.1, w: 1.8, h: 1.6, light: true, lightRadius: 4.8, solid: [23.3, 5.5, 24.7, 6.4] }
+    );
+    smokes.push({ x: 24.0, y: 5.2, col: '#ffe28a' });
+    npcs.push({
+      id: 'summit-rutherford', sheet: 'KnightGold', epicFlight: true, name: 'Rutherford · Summit ★', x: 24.0, y: 4.1, dir: 'down',
+      bark: '“You flew all the way to Mintvale Peak?! Come talk to me!”',
+      inspect: {
+        kind: 'dialogue',
+        title: 'Thank You, Master of Mintvale!',
+        role: 'Rutherford · Ascended Summit Keeper',
+        char: 'KnightGold',
+        lines: [
+          'Whoa — you actually unlocked the Celestial Wings and soared all the way up to the Snowy Summit! Honestly, I’m stoked you explored this far.',
+          'Thank you so much for spending time in Mintvale, playing the mini-games, fishing by the waterfall, and checking out my engineering work.',
+          'If you’d ever like to chat about backend systems, internships, full-time roles, or MMORPGs, my Post Office inbox (and LinkedIn) is always open. Cheers! — Ruther'
+        ]
+      }
+    });
+
     return {
-      id: 'overworld', name: 'Mintvale Village', cols, rows, grid, details, objects, npcs, smokes,
-      spawn: [24, 16.4],
-      waterRects: [[37, 22, 48, 30], [40, 7, 45, 11]],
-      pierRect: [37, 24, 44, 26],
-      cliffWalls: [
-        // NW Cottage Hill — ALL 4 SIDES enclosed (only wooden stairs at x = 11..12, y = 9 open!)
-        [5.0, 9.0, 10.9, 9.95], [13.1, 9.0, 19.0, 9.95], // South front wall
-        [5.0, 2.0, 19.0, 2.95],                          // North back rim
-        [5.0, 2.0, 5.95, 9.95], [18.05, 2.0, 19.0, 9.95],// West & East cliff edges
-        // NE Enchanted Academy Plateau — ALL 4 SIDES enclosed (only stone stairs at x = 32..33, y = 11 open!)
-        [28.0, 11.0, 31.9, 11.95], [34.1, 11.0, 46.0, 11.95], // South front wall
-        [28.0, 2.0, 46.0, 2.95],                              // North back rim
-        [28.0, 2.0, 28.95, 11.95], [45.05, 2.0, 46.0, 11.95]  // West & East cliff edges
-      ]
+      id: 'overworld', name: 'Mintvale Village', cols, rows: rows + SY, grid, details, objects, npcs, smokes,
+      spawn: [24, 16.4 + SY],
+      waterRects, pierRect, cliffWalls
     };
   }
 
@@ -480,7 +547,7 @@
       id: 'sanctuary', name: 'Moonlit Crystal Sanctuary', cols, rows, grid, details, objects, npcs: [],
       spawn: [2.4, 9.5],
       exitWest: [1.2, 9.5],
-      returnPos: [44.2, 14.8],
+      returnPos: [44.2, 14.8 + OW_SY],
       waterRects: [[7, 5, 19, 13]],
       pierRect: [12, 11, 14, 14],
       isMoonlit: true
@@ -490,7 +557,7 @@
   const SCENES = {
     overworld: buildOverworld(),
     sanctuary: buildSanctuary(),
-    about: buildInterior('about', 'The Cottage Tavern', 'intWood', 'wallWarmTop', 'wallWarmBot', [12.5, 8.8], [
+    about: buildInterior('about', 'The Cottage Tavern', 'intWood', 'wallWarmTop', 'wallWarmBot', [12.5, 8.8 + OW_SY], [
       { prop: 'rugStraw', x: 6.5, y: 7.4, w: 2.6, h: 2.2 },
       { prop: 'hearth', x: 2.2, y: 1.2, w: 1.6, h: 1.6, light: true, solid: [2.2, 1.8, 3.8, 2.7], interact: { label: 'Hearth · Journey', kind: 'about-story' } },
       { prop: 'painting', x: 7.0, y: 0.45, w: 1.8, h: 1.35, interact: { label: 'Framed Portrait · Intro', kind: 'about-intro' } },
@@ -501,13 +568,13 @@
       { prop: 'tableCandle', x: 10.0, y: 6.0, w: 2.8, h: 1.4, light: true, solid: [10.1, 6.3, 12.7, 7.2] },
       { prop: 'stool', x: 13.0, y: 6.3, w: 1, h: 1, solid: [13.1, 6.5, 13.9, 7.1] }
     ], [
-      { id: 't-host', sheet: 'Villager4', name: 'Rutherford', x: 12.5, y: 2.7, dir: 'down', bark: '“Inspect the portrait & hearth, then bet the regular!”', inspect: { kind: 'dialogue', title: 'Rutherford Calawagan', role: 'Innkeeper & Host', sprite: 'npc-about', lines: [
+      { id: 't-host', sheet: 'Villager4', name: 'charrmint', x: 12.5, y: 2.7, dir: 'down', bark: '“Inspect the portrait & hearth, then bet the regular!”', inspect: { kind: 'dialogue', title: 'charrmint', role: 'Cottage Innkeeper', sprite: 'npc-about', lines: [
         'Welcome to the Cottage Tavern! Inspect the Framed Portrait, Hearth, and Bookshelf—then challenge the Tipsy Regular sitting at the table to win Swift Boots!',
         'Or click “Quick Read All” in the top-right anytime for the full About Me sheet.'
       ] } },
       { id: 't-patron', sheet: 'OldMan2', name: 'Tipsy Regular ★', x: 10.9, y: 6.25, dir: 'down', seated: true, challenge: 'about', bark: '“★ Bet you my Swift Boots on a 3-question quiz!”' }
     ]),
-    projects: buildInterior('projects', 'The Workshop', 'intStone', 'wallStoneTop', 'wallStoneBot', [12.2, 22.8], [
+    projects: buildInterior('projects', 'The Workshop', 'intStone', 'wallStoneTop', 'wallStoneBot', [12.2, 22.8 + OW_SY], [
       { prop: 'hearth', x: 7.2, y: 1.2, w: 1.6, h: 1.6, light: true, solid: [7.2, 1.8, 8.8, 2.7] },
       { prop: 'weaponRack1', x: 3.4, y: 1.2, w: 2, h: 1.2, solid: [3.5, 1.6, 5.3, 2.3] },
       { prop: 'weaponRack2', x: 10.6, y: 1.2, w: 2, h: 1.2, solid: [10.7, 1.6, 12.5, 2.3] },
@@ -518,7 +585,7 @@
     ], [
       { id: 'w-maker', sheet: 'Inspector', name: 'The Maker ★', x: 8.0, y: 4.1, dir: 'down', job: 'forging', challenge: 'projects', bark: '“★ Inspect the 4 benches, then Assemble the Blueprint!”' }
     ]),
-    experience: buildInterior('experience', 'The Guild Hall', 'intGold', 'wallOrangeTop', 'wallOrangeBot', [32.5, 16.9], [
+    experience: buildInterior('experience', 'The Guild Hall', 'intGold', 'wallOrangeTop', 'wallOrangeBot', [32.5, 16.9 + OW_SY], [
       { prop: 'bannerRed', x: 3.0, y: 0.6, w: 1, h: 1.8 },
       { prop: 'bannerGold', x: 12.0, y: 0.6, w: 1, h: 1.8 },
       { prop: 'tableLong', x: 6.0, y: 2.3, w: 4, h: 1.2, solid: [6.0, 2.5, 10.0, 3.4] },
@@ -529,7 +596,7 @@
     ], [
       { id: 'g-steward', sheet: 'KnightGold', name: 'The Steward ★', x: 8.0, y: 2.3, dir: 'down', challenge: 'experience', bark: '“★ Triage 3 guild dispatches for the Guild Lantern!”' }
     ]),
-    education: buildInterior('education', 'The Academy', 'intCream', 'wallGreenTop', 'wallGreenBot', [33.5, 8.8], [
+    education: buildInterior('education', 'The Academy', 'intCream', 'wallGreenTop', 'wallGreenBot', [33.5, 8.8 + OW_SY], [
       { prop: 'bookshelfWide', x: 1.5, y: 1.2, w: 2.2, h: 2, solid: [1.6, 1.9, 3.6, 3.1], interact: { label: 'Bookshelves · UBC Courses', kind: 'edu-courses' } },
       { prop: 'bookshelfWide', x: 12.2, y: 1.2, w: 2.2, h: 2, solid: [12.3, 1.9, 14.3, 3.1], interact: { label: 'Tomes · UP Diliman', kind: 'collection-entry', collection: 'education', index: 1 } },
       { prop: 'orrery', x: 6.8, y: 3.2, w: 2.4, h: 2.2, light: true, solid: [7.0, 4.1, 9.0, 5.2], challenge: 'education', interact: { label: 'Align Celestial Orrery ★', kind: 'challenge' } },
@@ -539,7 +606,7 @@
     ], [
       { id: 'a-scholar', sheet: 'SorcererOrange', name: 'The Scholar ★', x: 10.2, y: 4.5, dir: 'left', job: 'studying', challenge: 'education', bark: '“★ Align the Orrery to earn the Starlight Tome!”' }
     ]),
-    contact: buildInterior('contact', 'The Post Office', 'intWood', 'wallWarmTop', 'wallWarmBot', [30.2, 25.0], [
+    contact: buildInterior('contact', 'The Post Office', 'intWood', 'wallWarmTop', 'wallWarmBot', [30.2, 25.0 + OW_SY], [
       { prop: 'barCounter', x: 5.8, y: 2.7, w: 4.4, h: 1.2, solid: [5.8, 2.9, 10.2, 3.8] },
       { prop: 'dresser', x: 2.2, y: 4.6, w: 2, h: 2, solid: [2.3, 5.3, 4.1, 6.4], interact: { label: 'Send Email · LinkedIn', kind: 'collection-entry', collection: 'contact', index: 0 } },
       { prop: 'pottedPlant', x: 12.2, y: 2.0, w: 1.1, h: 1.8, solid: [12.3, 2.9, 13.1, 3.6] },
@@ -568,6 +635,95 @@
   let fishState = null; // null | { phase: 'cast'|'bite', timer, bx, by }
   let goldCount = 0, fishCaught = 0;
   const caughtMap = new Map();
+  const trophySet = new Set();
+  const shopOwned = new Set();
+  let skinOverride = null, wingsEquipped = false;
+
+  const SHOP_ITEMS = [
+    { id: 'fireworks', cost: 100, img: 'assets/na/items/lantern.png', name: 'Festival Fireworks', desc: 'Launch a colorful burst of pixel fireworks across Mintvale!' },
+    { id: 'luckyRod', cost: 300, img: 'assets/na/items/rod.png', name: 'Lucky Fishing Rod', desc: '2× faster fishing bites & unlocks ★ Gold-Star Trophy catches (2× Gold)!' },
+    { id: 'skinGold', cost: 600, img: 'assets/na/items/coin.png', name: 'Golden Knight Armor', skin: 'KnightGold', desc: 'Unlock & wear the gleaming Golden Knight RPG sprite.' },
+    { id: 'skinMage', cost: 600, img: 'assets/na/items/tome.png', name: 'Archmage Robes', skin: 'SorcererBlack', desc: 'Unlock & wear the midnight Archmage RPG sprite.' },
+    { id: 'celestialWings', cost: 2400, img: 'assets/na/items/wings.png', name: 'Celestial Wings', mystery: true, wings: true, desc: 'Soar over cliffs, water & walls (+80% flight speed) to reach the Snowy Mountaintop Summit!' }
+  ];
+
+  function launchFireworks() {
+    const colors = ['#ffe28a', '#ff7b89', '#7ef2ff', '#a8ff8c', '#d59cff'];
+    for (let b = 0; b < 3; b++) {
+      const bx = px + (b - 1) * 2.2, by = py - 2.2 - (b % 2) * 0.8;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        spawnParticle(bx, by, Math.cos(a) * 0.11, Math.sin(a) * 0.11, colors[(i + b) % colors.length], 6, 48);
+      }
+    }
+    playChime();
+    callbacks.onToast('🎆 Boom! Festival fireworks light up Mintvale!');
+  }
+
+  function openShop() {
+    const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
+    const c = window.ContentRenderer;
+    if (!modal || !body) return;
+    let shopMsg = '';
+    function draw() {
+      body.innerHTML = `<div class="challenge-card shop-card">
+        <div class="challenge-top">
+          <span class="eyebrow">Town Square · Village Outfitter</span>
+          <span class="challenge-step-pill"><img class="inline-pixel-icon" src="assets/na/items/coin.png" alt=""> ${goldCount}g</span>
+        </div>
+        <h2>Village Outfitter Shop</h2>
+        <p class="comp-intro">Spend Gold earned from mini-games, smashing ore boulders, and fishing!</p>
+        ${shopMsg ? `<p class="shop-msg" role="status">${c.escape(shopMsg)}</p>` : ''}
+        <div class="shop-grid">${SHOP_ITEMS.map(it => {
+          const owned = shopOwned.has(it.id);
+          const hiddenMystery = Boolean(it.mystery && !owned);
+          const activeSkin = it.skin && skinOverride === it.skin;
+          const activeWings = it.wings && wingsEquipped;
+          const btnText = !owned ? `Buy · ${it.cost}g` : it.wings ? (activeWings ? 'Flying ✦' : 'Equip Wings') : it.skin ? (activeSkin ? 'Wearing ✓' : 'Equip Skin') : it.id === 'fireworks' ? 'Launch 🎆' : 'Owned ✓';
+          const title = hiddenMystery ? '???' : it.name;
+          const desc = hiddenMystery ? 'A shrouded relic of legend… Rumored to reach the unreachable northern peak.' : it.desc;
+          return `<div class="shop-row${owned ? ' owned' : ''}${hiddenMystery ? ' mystery-row' : ''}">
+            <img class="comp-icon${hiddenMystery ? ' mystery-sil' : ''}" src="${it.img}" alt="${c.escape(title)}">
+            <div class="comp-meta"><strong>${c.escape(title)}</strong><small>${c.escape(desc)}</small></div>
+            <button type="button" class="shop-buy-btn${(activeSkin || activeWings) ? ' active' : ''}" data-shop="${it.id}">${btnText}</button>
+          </div>`;
+        }).join('')}</div>
+      </div>`;
+      body.querySelectorAll('[data-shop]').forEach(btn => btn.addEventListener('click', () => {
+        const it = SHOP_ITEMS.find(x => x.id === btn.dataset.shop);
+        if (!it) return;
+        if (!shopOwned.has(it.id)) {
+          if (goldCount < it.cost) {
+            shopMsg = `Not enough Gold! Need ${it.cost}g (you have ${goldCount}g). Complete mini-games, smash rocks, or go fishing!`;
+            draw();
+            return;
+          }
+          goldCount -= it.cost;
+          shopOwned.add(it.id);
+          updateStatsHud();
+          if (it.skin) skinOverride = it.skin;
+          if (it.wings) { wingsEquipped = true; playChime(); }
+          if (it.id === 'fireworks') { closeInspect(); launchFireworks(); return; }
+          shopMsg = it.wings
+            ? '🪽 Unlocked Celestial Wings! You can now fly over cliffs, water & walls — soar north to the Snowy Summit!'
+            : `🎉 Purchased ${it.name}!`;
+        } else {
+          if (it.wings) {
+            wingsEquipped = !wingsEquipped;
+            shopMsg = wingsEquipped ? '🪽 Celestial Wings equipped! Soar freely over cliffs and water.' : 'Landed — Celestial Wings folded.';
+          } else if (it.skin) {
+            skinOverride = skinOverride === it.skin ? null : it.skin;
+            shopMsg = skinOverride ? `Equipped ${it.name}!` : 'Switched back to your starter avatar.';
+          } else if (it.id === 'fireworks') {
+            closeInspect(); launchFireworks(); return;
+          }
+        }
+        draw();
+      }));
+    }
+    draw();
+    if (!modal.open) modal.showModal();
+  }
 
   const CATCH_CATALOG = [
     // 4 Mintvale Harbor Catches
@@ -589,9 +745,12 @@
     if (cc) cc.textContent = `${caughtMap.size} / ${CATCH_CATALOG.length}`;
   }
 
-  function addGold(amt) {
-    goldCount += amt;
+  function addGold(amt, applyEngineerBonus = false) {
+    const cls = callbacks.getClass ? callbacks.getClass() : 'explorer';
+    const mult = (applyEngineerBonus && cls === 'engineer') ? 2 : 1;
+    goldCount += amt * mult;
     updateStatsHud();
+    return amt * mult;
   }
 
   function openCompendium() {
@@ -604,6 +763,12 @@
         <span class="challenge-step-pill">${caughtMap.size} / ${CATCH_CATALOG.length} Found</span>
       </div>
       <h2>Catches &amp; Treasures</h2>
+      <div class="village-records" aria-label="Village Session Records">
+        <div><strong>${fishCaught}</strong><span>Total Catches</span></div>
+        <div><strong>${trophySet.size}</strong><span>★ Trophies</span></div>
+        <div><strong>${goldCount}g</strong><span>Gold Purse</span></div>
+        <div><strong>${shopOwned.has('celestialWings') ? 'Summit ✦' : `${inventory.size}/5`}</strong><span>${shopOwned.has('celestialWings') ? 'Wings Owned' : 'Relics'}</span></div>
+      </div>
       <p class="comp-intro">Fish from the repaired Harbor Rowboat or discover the secret Moonlit Crystal Sanctuary to complete your collection!</p>
       <div class="comp-grid">${CATCH_CATALOG.map(it => {
         const cnt = caughtMap.get(it.id) || 0;
@@ -611,9 +776,9 @@
         return `<div class="comp-slot${found ? ' found' : ' hidden-catch'}">
           <img class="comp-icon" src="${it.img}" alt="${found ? c.escape(it.title) : 'Unknown'}">
           <div class="comp-meta">
-            <strong>${found ? c.escape(it.title) : '???'}</strong>
+            <strong>${found ? `${trophySet.has(it.id) ? '★ ' : ''}${c.escape(it.title)}` : '???'}</strong>
             <small>${it.zone === 'sanctuary' ? '🌙 Moonlit Sanctuary' : '⛵ Mintvale Harbor'} · ${it.rarity}</small>
-            <span>${found ? `Caught ×${cnt} · +${it.gold}g` : 'Not yet discovered'}</span>
+            <span>${found ? `Caught ×${cnt}${trophySet.has(it.id) ? ' · ★ Trophy' : ''} · +${it.gold}g` : 'Not yet discovered'}</span>
           </div>
         </div>`;
       }).join('')}</div>
@@ -623,7 +788,7 @@
   const keys = new Set();
   const inventory = new Set();
   let equippedItem = null;
-  let callbacks = { onVisit: () => {}, onToast: () => {}, onQuickRead: () => {}, isContactOpen: () => false, getCloak: () => 'fern', getHat: () => 'none', getAddon: () => 'lantern' };
+  let callbacks = { onVisit: () => {}, onToast: () => {}, onQuickRead: () => {}, isContactOpen: () => false, getCloak: () => 'fern', getHat: () => 'none', getAddon: () => 'slime', getClass: () => 'explorer' };
 
   function playChime() {
     try {
@@ -690,23 +855,29 @@
   function castFishing() {
     const inSanctuary = sceneId === 'sanctuary';
     if (!sailing && !inSanctuary) return;
+    const cls = callbacks.getClass ? callbacks.getClass() : 'explorer';
     if (!fishState) {
       const dx = inSanctuary ? 0 : (dir === 'left' ? -1.4 : dir === 'right' ? 1.4 : 0);
       const dy = inSanctuary ? -2.2 : (dir === 'up' ? -1.2 : dir === 'down' ? 1.2 : 0.6);
-      fishState = { phase: 'cast', timer: 60 + Math.floor(Math.random() * 70), bx: px + dx, by: py + dy };
+      let waitFrames = 60 + Math.floor(Math.random() * 70);
+      if (shopOwned.has('luckyRod')) waitFrames = Math.round(waitFrames * 0.5);
+      if (cls === 'explorer') waitFrames = Math.round(waitFrames * 0.72);
+      fishState = { phase: 'cast', timer: Math.max(22, waitFrames), bx: px + dx, by: py + dy };
       callbacks.onToast(inSanctuary ? '🎣 Cast into the Moonlit Lake! Wait for the “! BITE !” splash, then press Space!' : '🎣 Cast your line! Wait for the bobber to dip, then press Space!');
       return;
     }
     if (fishState.phase === 'bite') {
       fishCaught++;
       const pool = CATCH_CATALOG.filter(c => c.zone === (inSanctuary ? 'sanctuary' : 'harbor'));
-      // Favor uncaught species first so players can complete the Compendium!
       const uncaught = pool.filter(c => !caughtMap.has(c.id));
       const pickPool = uncaught.length ? uncaught : pool;
-      const item = pickPool[Math.floor(Math.random() * pickPool.length)];
-      caughtMap.set(item.id, (caughtMap.get(item.id) || 0) + 1);
+      const base = pickPool[Math.floor(Math.random() * pickPool.length)];
+      const isTrophy = shopOwned.has('luckyRod') && Math.random() < 0.6;
+      const item = isTrophy ? { ...base, title: `★ Trophy ${base.title}`, gold: base.gold * 2, kicker: `${base.kicker} · LUCKY ROD TROPHY!` } : base;
+      caughtMap.set(base.id, (caughtMap.get(base.id) || 0) + 1);
+      if (isTrophy) trophySet.add(base.id);
       addGold(item.gold);
-      for (let i = 0; i < 10; i++) spawnParticle(fishState.bx, fishState.by, (Math.random() - 0.5) * 0.1, -0.09, inSanctuary ? '#c89cff' : '#9cf0ff', 5, 34);
+      for (let i = 0; i < 10; i++) spawnParticle(fishState.bx, fishState.by, (Math.random() - 0.5) * 0.1, -0.09, isTrophy ? '#ffe28a' : (inSanctuary ? '#c89cff' : '#9cf0ff'), 5, 34);
       fishState = null;
       showCatchModal(item);
     } else {
@@ -788,20 +959,22 @@
         const a = (i / 8) * Math.PI * 2;
         spawnParticle(px, py - 0.4, Math.cos(a) * 0.08, Math.sin(a) * 0.08 - 0.03, '#ffb74d', 5, 24);
       }
-      // 1) Smash nearby cracked ore rocks!
-      let hit = false;
+      // 1) Smash nearby cracked ore rocks! (Engineers have wide shockwave & 2x Gold!)
+      const cls = callbacks.getClass ? callbacks.getClass() : 'explorer';
+      const smashRad = cls === 'engineer' ? 3.4 : 2.4;
+      let hit = false, smashed = 0;
       for (let i = sc.objects.length - 1; i >= 0; i--) {
         const o = sc.objects[i];
-        if (o.crackRock && Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2)) < 2.4) {
+        if (o.crackRock && Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2)) < smashRad) {
           sc.objects.splice(i, 1);
-          addGold(10);
-          hit = true;
+          const gained = addGold(10, true);
+          hit = true; smashed++;
           for (let j = 0; j < 12; j++) spawnParticle(o.x + 0.6, o.y + 0.6, (Math.random() - 0.5) * 0.14, -0.08 - Math.random() * 0.06, j % 2 ? '#ffe28a' : '#8c887d', 6, 36);
-          spawnParticle(o.x + 0.6, o.y, 0, -0.04, '#ffe28a', 13, 45, '+10g ✦');
-          callbacks.onToast(`💥 Smashed an ore boulder! (+10g · Total: ${goldCount}g)`);
-          break;
+          spawnParticle(o.x + 0.6, o.y, 0, -0.04, '#ffe28a', 13, 45, `+${gained}g ✦`);
+          if (cls !== 'engineer') break; // Engineers can cleave multiple nearby boulders in one swing!
         }
       }
+      if (smashed > 0) callbacks.onToast(`💥 Smashed ${smashed} ore boulder${smashed > 1 ? 's' : ''}! (Total: ${goldCount}g)`);
       // 2) Repair the Harbor Rowboat if near the pier!
       const boatObj = sc.objects.find(o => o.id === 'harbor-boat');
       if (!hit && boatObj && !boatRepaired && Math.hypot(px - (boatObj.x + 1), py - (boatObj.y + 0.6)) < 3.4) {
@@ -863,7 +1036,7 @@
     const boatObj = SCENES.overworld.objects.find(o => o.id === 'harbor-boat');
     if (sailing) {
       sailing = false; fishState = null;
-      px = 42.5; py = 24.8; dir = 'left';
+      px = 42.5; py = 24.8 + OW_SY; dir = 'left';
       callbacks.onToast('⚓ Docked back at the Harbor Pier!');
       return;
     }
@@ -876,7 +1049,7 @@
       return;
     }
     sailing = true; target = null;
-    px = 43.4; py = 26.2; dir = 'down';
+    px = 43.4; py = 26.2 + OW_SY; dir = 'down';
     callbacks.onToast('⛵ Sailing Mintvale Harbor! Steer with WASD · Press Space to fish · Press E near the pier to dock.');
   }
 
@@ -908,8 +1081,8 @@
     const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
     const c = window.ContentRenderer;
     const isNew = !inventory.has(ch.reward);
-    const prizeGold = roomKey === 'about' ? 100 : 50;
-    if (isNew) addGold(prizeGold);
+    const baseGold = roomKey === 'about' ? 100 : 50;
+    const prizeGold = isNew ? addGold(baseGold, true) : 0;
     awardItem(ch.reward);
     body.innerHTML = `<div class="challenge-win">
       <div class="win-icon"><img class="win-pixel-icon" src="${rewardItem.img}" alt="${c.escape(rewardItem.name)}"></div>
@@ -922,26 +1095,41 @@
     if (!modal.open) modal.showModal();
   }
 
-  function openChallenge(roomKey, stepIdx = 0, feedback = '') {
+  function openChallenge(roomKey, stepIdx = 0, feedback = '', rolledSteps = null) {
     const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
     if (!modal || !body) return;
+    const ch = CHALLENGES[roomKey];
+    if (!ch) return;
+    const rewardItem = ITEMS.find(i => i.id === ch.reward);
+    if (inventory.has(ch.reward) && stepIdx === 0 && !rolledSteps) {
+      showInspect({
+        kind: 'dialogue',
+        title: ch.npc,
+        role: `${ch.room} · Completed ✓`,
+        char: ch.char || 'Villager4',
+        lines: [
+          `You already beat ${ch.title} and claimed the ${rewardItem?.name || 'reward'}!`,
+          `Feel free to inspect the items around ${ch.room} or explore the rest of Mintvale.`
+        ]
+      });
+      return;
+    }
     if (roomKey === 'projects') { openWiringGame(); return; }
     if (roomKey === 'experience') { openBossBattle(); return; }
     if (roomKey === 'education') { openOrreryDial(); return; }
     if (roomKey === 'activities') { openCampfireBuilder(); return; }
 
-    // 1. COTTAGE TAVERN: Visual Emerald-Felt Tavern Card Wager Table!
-    const ch = CHALLENGES[roomKey];
+    // 1. COTTAGE TAVERN: Visual Emerald-Felt Tavern Card Wager Table (3 random hands from 6 factual questions)!
     const c = window.ContentRenderer;
-    const rewardItem = ITEMS.find(i => i.id === ch.reward);
-    if (stepIdx >= ch.steps.length) { showWinModal(roomKey); return; }
-    const step = ch.steps[stepIdx];
+    const steps = rolledSteps || pickRandom(ch.steps, 3);
+    if (stepIdx >= steps.length) { showWinModal(roomKey); return; }
+    const step = steps[stepIdx];
     const suits = ['♠', '♦', '♣'];
-    const pots = ['30g', '60g', '100g + Swift Scroll'];
+    const pots = ['30g', '60g', '100g + Swift Boots'];
     body.innerHTML = `<div class="challenge-card mg-tavern">
       <div class="challenge-top">
         <span class="eyebrow">${c.escape(ch.room)} · Card Wager · Reward: <img class="inline-pixel-icon" src="${rewardItem.img}" alt=""> ${c.escape(rewardItem.name)}</span>
-        <span class="challenge-step-pill">Hand ${stepIdx + 1} / ${ch.steps.length}</span>
+        <span class="challenge-step-pill">Hand ${stepIdx + 1} / ${steps.length}</span>
       </div>
       <div class="tavern-table">
         <div class="tavern-pot">
@@ -963,22 +1151,26 @@
       <div class="challenge-foot"><button type="button" class="text-button" id="challenge-peek">Need a hint? Quick Read ${c.escape(ch.room)} ↗</button></div>
     </div>`;
     body.querySelectorAll('.play-card').forEach(btn => btn.addEventListener('click', () => {
-      if (Number(btn.dataset.ans) === step.answer) openChallenge(roomKey, stepIdx + 1, '');
-      else openChallenge(roomKey, stepIdx, `Bust! Hint: ${step.hint}`);
+      if (Number(btn.dataset.ans) === step.answer) openChallenge(roomKey, stepIdx + 1, '', steps);
+      else openChallenge(roomKey, stepIdx, `Bust! Hint: ${step.hint}`, steps);
     }));
     $('#challenge-peek')?.addEventListener('click', () => { closeInspect(); openOverlay(roomKey); });
     if (!modal.open) modal.showModal();
   }
 
-  // 2. WORKSHOP: Dark Cast-Iron Blacksmith Forge & Blueprint Anvil Board!
+  // 2. WORKSHOP: Dark Cast-Iron Blacksmith Forge & Blueprint Anvil Board (3 random blueprints from 6 factual stacks)!
   function openWiringGame() {
     const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
-    const pairs = [
+    const pool = [
       { id: 'reppilot', proj: 'Rep-Pilot', sub: 'Deterministic workout progression', stack: 'Next.js · TypeScript · PostgreSQL · Supabase' },
       { id: 'onekare', proj: 'OneKare', sub: 'Daycare applications & form automation', stack: 'Ruby on Rails · Hotwire · Playwright · Databricks' },
-      { id: 'foodradar', proj: 'FoodRadar', sub: 'Fridge inventory & webcam scanning', stack: 'Express · MongoDB · Google Cloud Vision' }
+      { id: 'foodradar', proj: 'FoodRadar', sub: 'Fridge inventory & webcam scanning', stack: 'Express · MongoDB · Google Cloud Vision' },
+      { id: 'jobtracker', proj: 'JobTrackerApp', sub: 'CPSC 210 desktop job tracker', stack: 'Java · Swing · JSON Persistence · JUnit' },
+      { id: 'reppilot-ai', proj: 'Rep-Pilot (AI & Tests)', sub: 'Coaching explanations & engine tests', stack: 'OpenAI API · Vitest · PostgreSQL RLS' },
+      { id: 'foodradar-auth', proj: 'FoodRadar (Auth & UI)', sub: 'REST APIs & inventory UI', stack: 'React · Chakra UI · Zustand · JWT & OAuth' }
     ];
-    const rightOrder = [pairs[1], pairs[2], pairs[0]];
+    const pairs = pickRandom(pool, 3);
+    const rightOrder = pickRandom(pairs, 3);
     let selectedLeft = null, matched = new Set(), msg = '';
     function draw() {
       const heatPct = Math.round((matched.size / 3) * 100);
@@ -1024,19 +1216,23 @@
     if (!modal.open) modal.showModal();
   }
 
-  // 3. GUILD HALL: Turn-Based RPG Monster Battle ("The Production Hydra")!
+  // 3. GUILD HALL: Turn-Based RPG Monster Battle ("The Production Hydra", 3 random waves from 6 real wins)!
   function openBossBattle() {
     const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
-    const waves = [
+    const wavePool = [
       { bug: 'A C# encryption service is spiking peak memory & slowing down decryption!', opts: ['Preallocate a single buffer (Trulioo: −80.4% mem, −49.2% time)', 'Add more nested streams', 'Disable encryption entirely'], ans: 0, crit: 'Trulioo Buffer Strike! −40 CRIT!' },
       { bug: 'The export endpoint is firing 3,200+ N+1 SQL queries per request!', opts: ['Restart the server every hour', 'Batch data retrieval & eliminate N+1 queries (Procurify: −99% queries)', 'Cache everything in localStorage'], ans: 1, crit: 'Procurify Batch Slash! −40 CRIT!' },
+      { bug: 'Local AWS analytics integration setup takes 45 minutes per developer!', opts: ['Skip integration testing', 'Add Floci-based AWS emulation for SQS & Kinesis (Trulioo: 45m → 10m)', 'Deploy directly to production'], ans: 1, crit: 'Floci Emulation Strike! −40 CRIT!' },
+      { bug: 'The audit-log version-history pipeline is eating 1.55 GB of peak memory!', opts: ['Restructure around ID-based batching (Procurify: −84% peak memory)', 'Turn off audit logs', 'Increase RAM infinitely'], ans: 0, crit: 'Audit Batch Cleave! −40 CRIT!' },
+      { bug: 'A race condition is corrupting concurrent integration-status updates!', opts: ['Add random sleep timers', 'Ignore duplicate webhooks', 'Add row-level locking with PonyORM get_for_update() (Procurify)'], ans: 2, crit: 'Row-Lock Counter! −40 CRIT!' },
       { bug: 'Supply-chain service level is stuck at 78% with manual reporting bottlenecks!', opts: ['Ignore customer alerts', 'Send more spreadsheets', 'Build Project Snowden + Python/Power BI automation (Unilever: 78% → 90%)'], ans: 2, crit: 'Unilever Analytics Finisher! −40 CRIT!' }
     ];
+    const waves = pickRandom(wavePool, 3);
     let wave = 0, heroHp = 100, bossHp = 120, log = 'A wild Production Hydra blocks the Guild Hall! Choose the right real fix to strike!';
     function draw() {
       const w = waves[wave];
       body.innerHTML = `<div class="challenge-card battle-screen">
-        <div class="challenge-top"><span class="eyebrow">The Guild Hall · Turn-Based Battle · Reward: <img class="inline-pixel-icon" src="assets/na/items/lantern.png" alt=""> Guild Flame</span><span class="challenge-step-pill">Turn ${wave + 1} / 3</span></div>
+        <div class="challenge-top"><span class="eyebrow">The Guild Hall · Turn-Based Battle · Reward: <img class="inline-pixel-icon" src="assets/na/items/lantern.png" alt=""> Guild Torch</span><span class="challenge-step-pill">Turn ${wave + 1} / 3</span></div>
         <div class="battle-arena">
           <div class="battle-unit"><span class="battle-sprite hero-icon"></span><strong>You</strong><div class="hp-bar"><i style="width:${heroHp}%"></i></div><small>HP ${heroHp}/100</small></div>
           <div class="battle-vs">VS</div>
@@ -1049,9 +1245,11 @@
         <div class="challenge-foot"><button type="button" class="text-button" id="challenge-peek">Check Guild Hall Experience ↗</button></div>
       </div>`;
       body.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
+        const cls = callbacks.getClass ? callbacks.getClass() : 'explorer';
+        const dmg = cls === 'engineer' ? 55 : 40;
         if (Number(b.dataset.move) === w.ans) {
-          bossHp = Math.max(0, bossHp - 40);
-          log = `💥 ${w.crit}`;
+          bossHp = Math.max(0, bossHp - dmg);
+          log = `💥 ${w.crit.replace('−40', `−${dmg}`)}${cls === 'engineer' ? ' (Engineer Bonus!)' : ''}`;
           wave++;
           if (bossHp <= 0 || wave >= waves.length) { showWinModal('experience'); return; }
         } else {
@@ -1066,15 +1264,30 @@
     if (!modal.open) modal.showModal();
   }
 
-  // 4. ACADEMY: REAL Rotating Concentric Celestial Orrery Wheel (SVG Brass Rings + Starlight)!
+  // 4. ACADEMY: REAL Rotating Concentric Celestial Orrery Wheel (3 random factual rings from 6)!
   function openOrreryDial() {
     const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
-    const rings = [
-      { label: 'Outer Ring · UBC Degree', opts: ['B.A. in Economics', 'Bachelor of Computer Science (3.8 GPA)', 'B.Eng. in Civil Engineering'], ans: 1, cur: 0, r: 94, col: '#e0b85c' },
-      { label: 'Middle Ring · Prior Alma Mater', opts: ['Simon Fraser University', 'University of Toronto', 'UP Diliman (Magna Cum Laude)'], ans: 2, cur: 0, r: 66, col: '#9ad8f0' },
-      { label: 'Inner Ring · Core Coursework', opts: ['Systems, Hardware & OS, Algorithms & Networking', 'Organic Chemistry & Genetics', 'Film Production & Typography'], ans: 0, cur: 1, r: 38, col: '#d8a6ff' }
+    const isDev = (callbacks.getClass ? callbacks.getClass() : 'explorer') === 'developer';
+    const ringPool = [
+      { label: 'UBC Degree', opts: ['B.A. in Economics', 'Bachelor of Computer Science (3.8 GPA)', 'B.Eng. in Civil Engineering'], ans: 1 },
+      { label: 'Prior Alma Mater', opts: ['Simon Fraser University', 'University of Toronto', 'UP Diliman (Magna Cum Laude)'], ans: 2 },
+      { label: 'Core Coursework', opts: ['Systems, Hardware & OS, Algorithms & Networking', 'Organic Chemistry & Genetics', 'Film Production & Typography'], ans: 0 },
+      { label: 'UBC Research Work', opts: ['3D Game Physics Engine', 'Python 5d & 60d CNN market charts (~25% faster)', 'Compiler Fuzzing Suite'], ans: 1 },
+      { label: 'UP Diliman Honor', opts: ['ME Class Valedictorian', 'Varsity Swim Captain', 'Architecture Dean’s Medal'], ans: 0 },
+      { label: 'Replicated Paper', opts: ['Attention Is All You Need', 'MapReduce Simplified', '(Re-)Imag(in)ing Price Trends'], ans: 2 }
     ];
-    let msg = '';
+    const picked = pickRandom(ringPool, 3);
+    const radii = [94, 66, 38];
+    const cols = ['#e0b85c', '#9ad8f0', '#d8a6ff'];
+    const names = ['Outer Ring', 'Middle Ring', 'Inner Ring'];
+    const rings = picked.map((r, i) => ({
+      ...r,
+      label: `${names[i]} · ${r.label}`,
+      cur: (i === 0 && isDev) ? r.ans : ((r.ans + 1 + (i % 2)) % r.opts.length),
+      r: radii[i],
+      col: cols[i]
+    }));
+    let msg = isDev ? '💡 Developer Perk: Outer Ring pre-aligned!' : '';
     function draw() {
       const aligned = rings.filter(r => r.cur === r.ans).length;
       const svgRings = rings.map((r, i) => {
@@ -1141,14 +1354,24 @@
     if (!modal.open) modal.showModal();
   }
 
-  // 5. CAMPFIRE: Starry Night Campfire Hearth Clearing with Growing Flame!
+  // 5. CAMPFIRE: Starry Night Campfire Hearth Clearing (3 random logs from 6 factual UBC team clues)!
   function openCampfireBuilder() {
     const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
-    const logs = [
-      { id: 'moss', desc: 'Open-source EEG & EMG brain-computer interface platform (Rust, Tokio, Next.js, React Flow)', team: 'MOSS (UBC BEST)' },
-      { id: 'canoe', desc: 'In-house C++ 3D hull-design application built with Qt6 and OpenCascade', team: 'UBC Concrete Canoe' },
-      { id: 'launch', desc: 'Distributed connectivity-monitoring platform with Raspberry Pi probes & Python server', team: 'UBC Launchpad' }
+    const logPool = [
+      { id: 'moss', desc: 'Open-source EEG & EMG brain-computer interface platform (Rust, Tokio, Next.js, React Flow)' },
+      { id: 'canoe', desc: 'In-house C++ 3D hull-design application built with Qt6 and OpenCascade' },
+      { id: 'launch', desc: 'Distributed connectivity-monitoring platform with Raspberry Pi probes & Python server' },
+      { id: 'bcssa', desc: 'Coordinates career-development events, speaker outreach & logistics for BCS students' },
+      { id: 'moss', desc: 'Restored Apple Silicon / ARM Linux Docker builds across two Rust services' },
+      { id: 'canoe', desc: 'Converted 2D Qt mouse drags into camera-relative 3D OpenCascade control-point edits' }
     ];
+    const teams = [
+      { id: 'moss', team: 'MOSS (UBC BEST)' },
+      { id: 'canoe', team: 'UBC Concrete Canoe' },
+      { id: 'launch', team: 'UBC Launchpad' },
+      { id: 'bcssa', team: 'UBC BCSSA' }
+    ];
+    const logs = pickRandom(logPool, 3);
     let idx = 0, msg = '';
     function draw() {
       const cur = logs[idx];
@@ -1174,7 +1397,7 @@
           </div>
           <p class="mg-instruction">Toss the matching UBC engineering team log into the hearth to build a roaring campfire!</p>
           <p class="camp-log-clue"><strong>Log ${idx + 1}:</strong> ${cur.desc}</p>
-          <div class="camp-crests">${logs.map(l => `<button type="button" class="camp-log-btn" data-team="${l.id}"><span>🪵</span><strong>${l.team}</strong></button>`).join('')}</div>
+          <div class="camp-crests">${teams.map(l => `<button type="button" class="camp-log-btn" data-team="${l.id}"><span>🪵</span><strong>${l.team}</strong></button>`).join('')}</div>
           <p class="camp-msg">${msg || '&nbsp;'}</p>
         </div>
         <div class="challenge-foot"><button type="button" class="text-button" id="challenge-peek">Read Teams & Interests ↗</button></div>
@@ -1346,12 +1569,12 @@
     particles = [];
     activeNpcs = sc.npcs.map((n, i) => ({ ...n, x: n.x, y: n.y, wpIdx: 0, wait: 40 + i * 25, walkTick: 0 }));
     critters = id === 'overworld' ? [
-      { kind: 'slime', x: 14.5, y: 12.2, hx: 14.5, hy: 12.2, vx: 0, vy: 0, dir: 'down', t: 0.4, hop: 0 },
-      { kind: 'slime', x: 28.4, y: 8.6, hx: 28.4, hy: 8.6, vx: 0, vy: 0, dir: 'left', t: 2.1, hop: 0 },
-      { kind: 'slime', x: 13.8, y: 25.0, hx: 13.8, hy: 25.0, vx: 0, vy: 0, dir: 'right', t: 3.8, hop: 0 },
-      { kind: 'cat', x: 22.0, y: 13.8, hx: 22.0, hy: 13.8, vx: 0, vy: 0, dir: 'down', t: 1.2, hop: 0 },
-      { kind: 'dog', x: 25.8, y: 15.2, hx: 25.8, hy: 15.2, vx: 0, vy: 0, dir: 'left', t: 2.8, hop: 0 },
-      { kind: 'frog', x: 39.2, y: 9.2, hx: 39.2, hy: 9.2, vx: 0, vy: 0, dir: 'down', t: 4.5, hop: 0 }
+      { kind: 'slime', x: 14.5, y: 12.2 + OW_SY, hx: 14.5, hy: 12.2 + OW_SY, vx: 0, vy: 0, dir: 'down', t: 0.4, hop: 0 },
+      { kind: 'slime', x: 28.4, y: 8.6 + OW_SY, hx: 28.4, hy: 8.6 + OW_SY, vx: 0, vy: 0, dir: 'left', t: 2.1, hop: 0 },
+      { kind: 'slime', x: 13.8, y: 25.0 + OW_SY, hx: 13.8, hy: 25.0 + OW_SY, vx: 0, vy: 0, dir: 'right', t: 3.8, hop: 0 },
+      { kind: 'cat', x: 22.0, y: 13.8 + OW_SY, hx: 22.0, hy: 13.8 + OW_SY, vx: 0, vy: 0, dir: 'down', t: 1.2, hop: 0 },
+      { kind: 'dog', x: 25.8, y: 15.2 + OW_SY, hx: 25.8, hy: 15.2 + OW_SY, vx: 0, vy: 0, dir: 'left', t: 2.8, hop: 0 },
+      { kind: 'frog', x: 39.2, y: 9.2 + OW_SY, hx: 39.2, hy: 9.2 + OW_SY, vx: 0, vy: 0, dir: 'down', t: 4.5, hop: 0 }
     ] : [];
     $('#world')?.setAttribute('data-scene', id);
     const hudTitle = $('.hud-title strong'); if (hudTitle) hudTitle.textContent = sc.name;
@@ -1388,7 +1611,7 @@
   }
   function exitInterior() {
     if (sceneId === 'overworld') return;
-    enterScene('overworld', SCENES[sceneId]?.returnPos || [24, 16.4]);
+    enterScene('overworld', SCENES[sceneId]?.returnPos || [24, 16.4 + OW_SY]);
   }
 
   function tossCoin() {
@@ -1399,7 +1622,7 @@
       '✨ Plink! “Great teams make tough systems fun.”',
       '✨ Plink! “Don’t forget to grab Swift Boots at the Cottage Tavern!”'
     ];
-    for (let i = 0; i < 8; i++) spawnParticle(24, 14.1, (Math.random() - 0.5) * 0.1, -0.08 - Math.random() * 0.05, '#ffe28a', 5, 36);
+    for (let i = 0; i < 8; i++) spawnParticle(24, 14.1 + OW_SY, (Math.random() - 0.5) * 0.1, -0.08 - Math.random() * 0.05, '#ffe28a', 5, 36);
     callbacks.onToast(lines[(coins - 1) % lines.length]);
   }
   function inspectBoat() {
@@ -1476,7 +1699,7 @@
           const grp = cell.slice(5);
           // Paint underlying grass/sand first so curved corners blend seamlessly
           if (grp === 'dirt' || grp === 'sand' || grp === 'forge' || grp === 'cobble') {
-            atlas.drawTile(g, (x >= 28 && y <= 10) ? 'darkGrass0' : 'grass0', x * ts, y * ts, ts);
+            atlas.drawTile(g, (x >= 28 && y <= 10 + OW_SY) ? 'darkGrass0' : 'grass0', x * ts, y * ts, ts);
           } else if (grp === 'darkDirt' || grp === 'arcane') {
             atlas.drawTile(g, 'darkGrass0', x * ts, y * ts, ts);
           } else if (grp === 'water') {
@@ -1490,7 +1713,7 @@
           );
         } else {
           if (cell.startsWith('cliff') || cell.startsWith('stairs')) {
-            atlas.drawTile(g, 'grass0', x * ts, y * ts, ts);
+            atlas.drawTile(g, y < OW_SY ? 'snow0' : 'grass0', x * ts, y * ts, ts);
           }
           atlas.drawTile(g, cell, x * ts, y * ts, ts);
         }
@@ -1556,8 +1779,12 @@
       const near = Math.hypot(px - n.x, py - n.y) < 3.4;
       const cheerY = cheerTimer > 0 ? -Math.abs(Math.sin(tick * 0.25)) * 10 : 0;
       drawList.push({
-        y: n.y * ts,
+        y: n.epicFlight ? (n.y + 1.5) * ts : n.y * ts,
         draw: () => {
+          if (n.epicFlight && atlas.drawSummitRutherford) {
+            atlas.drawSummitRutherford(g, n.x * ts, n.y * ts + cheerY, ts * 1.24, tick);
+            return;
+          }
           const walking = n.moving;
           const workAnim = (n.job === 'forging' || n.job === 'watering') && Math.floor(tick / 18) % 2 === 1;
           const frame = walking ? Math.floor(n.walkTick) % 4 : (workAnim ? 1 : 0);
@@ -1566,29 +1793,33 @@
       });
       // Queue NPC nameplates & speech bubbles on TOP UI layer so they NEVER go behind a house!
       uiOverlay.push(() => {
+        const doneCh = n.challenge && inventory.has(CHALLENGES[n.challenge]?.reward);
+        const label = doneCh ? n.name.replace('★', '✓') : n.name;
         const nameY = n.seated ? (n.y - 1.32) * ts : (n.y + 0.26) * ts;
-        drawRpgBox(g, n.x * ts, nameY, n.name, n.challenge ? 'gold' : 'wood');
+        drawRpgBox(g, n.x * ts, nameY, label, (n.challenge && !doneCh) || n.epicFlight ? 'gold' : 'wood');
         if (near && n.bark) {
-          drawRpgBox(g, n.x * ts, (n.y - (n.seated ? 1.84 : 1.52)) * ts, n.bark, 'speech', true);
+          drawRpgBox(g, n.x * ts, (n.y - (n.seated ? 1.84 : (n.epicFlight ? 2.15 : 1.52))) * ts, n.bark, 'speech', true);
         }
       });
     }
 
-    // Trailing Pixel Slime Pet
-    if (callbacks.getAddon() === 'slime') {
+    // Trailing Starting Ground Pet (Slime, Cat, Dog, or Frog from Traveler Creator!)
+    const petKind = callbacks.getAddon();
+    if (['slime', 'cat', 'dog', 'frog'].includes(petKind) && !sailing) {
       const f = Math.floor(tick / 14) % 4;
       drawList.push({
         y: petY * ts,
-        draw: () => atlas.drawAnimal(g, 'slime', dir, f, petX * ts, petY * ts, ts * 0.85)
+        draw: () => atlas.drawAnimal(g, petKind, dir, f, petX * ts, petY * ts, ts * 0.85)
       });
     }
 
-    // 4-Direction x 4-Frame Animated CC0 RPG Hero (+ Live Visual Upgrade, Swing Arc & Boat Sailing!)
+    // 4-Direction x 4-Frame Animated CC0 RPG Hero (+ Live Visual Upgrade, Shop Skin, Celestial Wings Flight & Boat Sailing!)
     const moving = Math.hypot(vx, vy) > 0.012;
     const hFrame = moving ? Math.floor(walkTick) % 4 : 0;
+    const isFlying = wingsEquipped && !sailing;
     drawList.push({
-      y: py * ts,
-      draw: () => atlas.drawHero(g, callbacks.getCloak(), dir, hFrame, px * ts, py * ts, ts * 1.2, equippedItem, tick, swingTimer, sailing)
+      y: isFlying ? (py + 2) * ts : py * ts,
+      draw: () => atlas.drawHero(g, callbacks.getCloak(), dir, hFrame, px * ts, py * ts, ts * 1.2, equippedItem, tick, swingTimer, sailing, skinOverride, isFlying)
     });
 
     // Fishing Line & Bobber when casting from the rowboat OR Moonlit Sanctuary Dock!
@@ -1660,8 +1891,9 @@
       g.save();
       g.globalCompositeOperation = 'lighter';
       const lights = sc.objects.filter(o => o.light).map(o => [(o.x + o.w / 2) * ts, (o.y + o.h / 2) * ts, ts * (o.lightRadius || 3.1)]);
-      if (equippedItem === 'lantern') lights.push([px * ts, (py - 0.5) * ts, ts * 4.2]);
-      else if (inventory.has('lantern') || callbacks.getAddon() === 'lantern') lights.push([px * ts, (py - 0.5) * ts, ts * 2.8]);
+      const devLightBonus = (callbacks.getClass && callbacks.getClass() === 'developer') ? 1.2 : 0;
+      if (equippedItem === 'lantern') lights.push([px * ts, (py - 0.5) * ts, ts * (4.2 + devLightBonus)]);
+      else if (inventory.has('lantern') || callbacks.getAddon() === 'lantern') lights.push([px * ts, (py - 0.5) * ts, ts * (2.8 + devLightBonus)]);
       for (const [lx, ly, rad] of lights) {
         const grad = g.createRadialGradient(lx, ly, 4, lx, ly, rad);
         grad.addColorStop(0, 'rgba(255, 212, 112, 0.44)');
@@ -1815,21 +2047,28 @@
         }
       }
 
-      const baseSpeed = (equippedItem === 'boots' ? 0.15 : 0.105) * (sceneId === 'overworld' ? 1 : 0.92);
-      const speed = dashTimer > 0 ? baseSpeed * 1.9 : (sailing ? 0.12 : baseSpeed);
+      const cls = callbacks.getClass ? callbacks.getClass() : 'explorer';
+      const baseSpeed = (equippedItem === 'boots' ? 0.15 : 0.105) * (cls === 'explorer' ? 1.2 : 1) * (sceneId === 'overworld' ? 1 : 0.92);
+      const isFlying = wingsEquipped && !sailing;
+      const speed = dashTimer > 0 ? baseSpeed * 1.9 : (isFlying ? baseSpeed * 1.8 : (sailing ? 0.12 : baseSpeed));
       const len = Math.hypot(ax, ay);
       if (len > 0) {
         vx = (ax / len) * speed; vy = (ay / len) * speed;
         if (Math.abs(vx) > Math.abs(vy)) dir = vx < 0 ? 'left' : 'right';
         else dir = vy < 0 ? 'up' : 'down';
-        walkTick += equippedItem === 'boots' ? 0.22 : 0.16;
+        walkTick += equippedItem === 'boots' || isFlying ? 0.22 : 0.16;
 
         const nx = px + vx, ny = py + vy;
         if (sailing) {
           // Boat stays smoothly inside the SE harbor water!
           if (nx > 37.6 && nx < 47.2) px = nx;
-          if (ny > 22.8 && ny < 29.2) py = ny;
+          if (ny > 22.8 + OW_SY && ny < 29.2 + OW_SY) py = ny;
           if (tick % 8 === 0) spawnParticle(px, py + 0.15, 0, 0.01, 'rgba(220,250,255,0.75)', 6, 22);
+        } else if (isFlying) {
+          // Celestial Wings soar freely over cliffs, water, buildings & up to the Snowy Summit!
+          px = Math.max(0.8, Math.min(sc.cols - 0.8, nx));
+          py = Math.max(1.4, Math.min(sc.rows - 0.6, ny));
+          if (tick % 6 === 0) spawnParticle(px + (Math.random() - 0.5) * 0.4, py - 0.25, 0, 0.02, '#ffe88c', 5, 28);
         } else {
           if (!collides(nx, py, sc)) px = nx;
           if (!collides(px, ny, sc)) py = ny;
@@ -1841,7 +2080,7 @@
 
         if (sc.exit && Math.hypot(px - sc.exit[0], py - sc.exit[1]) < 0.75 && ay > 0) exitInterior();
         if (sc.exitWest && px < 1.35 && Math.abs(py - sc.exitWest[1]) < 1.8 && ax < 0) exitInterior();
-        if (sceneId === 'overworld' && golemDefeated && px > 46.2 && py >= 13.0 && py <= 16.5 && ax > 0) enterScene('sanctuary');
+        if (sceneId === 'overworld' && golemDefeated && px > 46.2 && py >= 13.0 + OW_SY && py <= 16.5 + OW_SY && ax > 0) enterScene('sanctuary');
       } else { vx = 0; vy = 0; }
 
       // Pet & Flying Dragon follow
@@ -1899,13 +2138,17 @@
         if (tick % 18 === 0 && sc.smokes) {
           for (const sm of sc.smokes) spawnParticle(sm.x + (Math.random() - 0.5) * 0.3, sm.y, 0.012, -0.035, sm.col || 'rgba(255,253,245,0.65)', 6, 48);
         }
+        // Snowy Mountaintop gentle falling snowflakes!
+        if (tick % 5 === 0) {
+          spawnParticle(12 + Math.random() * 26, Math.random() * (OW_SY - 1), -0.008 + Math.random() * 0.016, 0.024, '#ffffff', 4, 72);
+        }
         // Enchanted Academy drifting cherry petals & arcane sparkles
         if (tick % 14 === 0) {
-          spawnParticle(28 + Math.random() * 17, 2 + Math.random() * 10, -0.015, 0.018, Math.random() < 0.6 ? '#ffb7d5' : '#a8e6ff', 5, 80);
+          spawnParticle(28 + Math.random() * 17, 2 + OW_SY + Math.random() * 10, -0.015, 0.018, Math.random() < 0.6 ? '#ffb7d5' : '#a8e6ff', 5, 80);
         }
         // Blacksmith Forge drifting embers
         if (tick % 20 === 0) {
-          spawnParticle(6 + Math.random() * 11, 19 + Math.random() * 6, 0.01, -0.025, '#ff9838', 4, 52);
+          spawnParticle(6 + Math.random() * 11, 19 + OW_SY + Math.random() * 6, 0.01, -0.025, '#ff9838', 4, 52);
         }
       } else if (sceneId === 'sanctuary') {
         // Moonlit Crystal Sanctuary lush fireflies, moonlight sparkles & waterfall mist!
@@ -1952,7 +2195,7 @@
       // Proximity Interaction Prompt (Doors get priority when walking up to a building!)
       let best = null, bestD = 3.0;
       if (sailing) {
-        if (Math.hypot(px - 42.8, py - 25.0) < 3.4) {
+        if (Math.hypot(px - 42.8, py - (25.0 + OW_SY)) < 3.4) {
           best = { label: 'Dock at Harbor Pier (or Space to Fish)', run: () => interactBoat() };
         } else {
           best = { label: 'Cast Fishing Rod (Space)', run: () => castFishing() };
@@ -2047,6 +2290,8 @@
     });
 
     $('#proximity-btn')?.addEventListener('click', () => { if (nearAction) nearAction(); });
+    $('#touch-interact')?.addEventListener('click', () => { if (nearAction) nearAction(); else callbacks.onToast('Walk closer to a doorway, NPC, or prop to interact!'); });
+    $('#touch-use')?.addEventListener('click', () => useItem());
     $('#hud-exit-interior')?.addEventListener('click', exitInterior);
     $('#hud-compendium-btn')?.addEventListener('click', openCompendium);
 
@@ -2079,9 +2324,9 @@
     init(cbs) { callbacks = { ...callbacks, ...cbs }; ensureWired(); },
     start(initialScene = 'overworld') { ensureWired(); start(initialScene); },
     paintPlayer() { /* drawn live on canvas every frame */ },
-    enterScene, exitInterior, openChallenge, openCompendium, useItem,
+    enterScene, exitInterior, openChallenge, openCompendium, openShop, useItem, addGold,
     getScene: () => sceneId,
-    reset() { inventory.clear(); equippedItem = null; caughtMap.clear(); goldCount = 0; dragonUnlocked = false; golemDefeated = false; boatRepaired = false; sailing = false; updateStatsHud(); renderHotbar(); loadScene('overworld'); }
+    reset() { inventory.clear(); equippedItem = null; caughtMap.clear(); trophySet.clear(); shopOwned.clear(); skinOverride = null; wingsEquipped = false; goldCount = 0; fishCaught = 0; dragonUnlocked = false; golemDefeated = false; boatRepaired = false; sailing = false; updateStatsHud(); renderHotbar(); loadScene('overworld'); }
   };
   window.RpgEngine = API;
   window.MintvaleRPG = API;
