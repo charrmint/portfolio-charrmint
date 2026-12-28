@@ -81,12 +81,14 @@ export async function build(root=ROOT){
  const {data,resumeFile}=await collectContent(root); // Validate before replacing the previous build.
  const dist=path.join(root,'dist');await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});
  for(const file of ['app.js','content-renderer.js','village.js','styles.css'])await cp(path.join(root,file),path.join(dist,file));
+ await cp(path.join(root,'pixel-atlas.js'),path.join(dist,'pixel-atlas.js')).catch(e=>{if(e.code!=='ENOENT')throw e;});
+ await cp(path.join(root,'rpg-engine.js'),path.join(dist,'rpg-engine.js')).catch(e=>{if(e.code!=='ENOENT')throw e;});
  await cp(path.join(root,'assets'),path.join(dist,'assets'),{recursive:true});
  // Only this explicitly public folder is copied. Source content and drafts stay out of the deploy.
  const publicDir=path.join(root,'public');
  for(const entry of await readdir(publicDir,{withFileTypes:true}).catch(()=>[])){
   if(entry.name.startsWith('.'))continue;
-  if(['assets','resume','index.html','app.js','content-renderer.js','content-data.js','village.js','styles.css'].includes(entry.name))fail('public',`${entry.name} is reserved`);
+  if(['assets','resume','index.html','app.js','content-renderer.js','content-data.js','village.js','pixel-atlas.js','rpg-engine.js','styles.css'].includes(entry.name))fail('public',`${entry.name} is reserved`);
   await cp(path.join(publicDir,entry.name),path.join(dist,entry.name),{recursive:true,filter:src=>!path.basename(src).startsWith('.')});
  }
  if(resumeFile){await mkdir(path.join(dist,'resume'),{recursive:true});await cp(resumeFile,path.join(dist,'resume/resume.pdf'));}

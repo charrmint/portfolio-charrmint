@@ -17,7 +17,33 @@ const places = {
 };
 for(const [key,copy] of Object.entries(portfolio.sections))Object.assign(places[key],copy);
 const keys=Object.keys(places), completed=new Set();
-let traveler='Wandering visitor', chosenClass='explorer',gear='notebook',free=false,currentPlace=null,travelTimer=null,rewardTimer=null,rollTarget=null;
+let traveler='Wandering visitor', chosenClass='explorer',gear='notebook',playerHat='none',playerAddon='lantern',free=false,currentPlace=null,travelTimer=null,rewardTimer=null,rollTarget=null;
+let roamX=0,roamY=0,roamVx=0,roamVy=0,roamTarget=null,roamActive=false,roamRaf=null,roamWalkPhase=0,roamDir=1;
+let petX=0,petY=0,nearPlace=null,worldToastTimer=null,worldFlyerTimer=null,worldFlyerIdx=0,meadowSlimes=[];
+const cloakPalette={fern:'#386248',clay:'#b56e53',iris:'#7b75a5',cobalt:'#466b8a',ochre:'#b88a3e',charcoal:'#3e4944'};
+let playerCloak='fern';
+function renderTravelerSvg(hat=playerHat,addon=playerAddon){
+ // Matching 16-bit Pixel Hero (assets/hero-pixel.png) with optional pixel headgear & pet
+ const hatBadge=hat==='wizard'?'<span class="hero-hat-badge" title="Wizard Hat">🧙</span>'
+  :hat==='goggles'?'<span class="hero-hat-badge" title="Craft Goggles">🥽</span>'
+  :hat==='cap'?'<span class="hero-hat-badge" title="Explorer Cap">🧢</span>'
+  :hat==='hood'?'<span class="hero-hat-badge" title="Cozy Hood">✦</span>':'';
+ const petHtml=addon==='slime'?'<span class="preview-slime-dot" aria-hidden="true"></span>':'';
+ const filter={fern:'none',clay:'hue-rotate(-95deg) saturate(1.15)',iris:'hue-rotate(135deg) saturate(.95)',cobalt:'hue-rotate(85deg) saturate(1.1)',ochre:'hue-rotate(-68deg) saturate(1.25) brightness(1.04)',charcoal:'saturate(.22) brightness(.9)'}[playerCloak]||'none';
+ return `<div class="hero-pixel-wrap">${hatBadge}<img class="hero-pixel-img" src="assets/hero-pixel.png" alt="" style="filter:${filter}">${petHtml}</div>`;
+}
+function renderNpcSvg(key){
+ const palettes={
+  about:{cloak:'#8c6b4f',hat:'',prop:'<g class="npc-prop"><rect x="39" y="37" width="8" height="9" rx="2" fill="#f5e6be" stroke="#7a5e44" stroke-width="1.3"/><path d="M47 39c3 0 3 5 0 5" fill="none" stroke="#7a5e44" stroke-width="1.3"/><path class="npc-steam" d="M42 34q-2-3 0-6m3 6q-2-3 0-6" fill="none" stroke="#fffdf6" stroke-width="1.4" stroke-linecap="round"/></g>'},
+  education:{cloak:'#5b768c',hat:'<path d="M16 15c8-2 20-2 28 0-3 3-8 4-14 4s-11-1-14-4Z" fill="#3b536b" stroke="#1e2e3d" stroke-width="1.3"/><path d="M22 14L30-2l8 16Z" fill="#4a6985" stroke="#1e2e3d" stroke-width="1.3"/><path d="M23 11h14" stroke="#e6b84c" stroke-width="2"/>',prop:'<g class="npc-prop npc-float"><rect x="41" y="29" width="11" height="13" rx="1.8" fill="#7c4738" stroke="#3f1e15" stroke-width="1.2"/><rect x="43" y="31" width="7" height="9" fill="#f7ebd0"/></g>'},
+  projects:{cloak:'#9b6d5d',hat:'<rect x="21" y="11" width="18" height="5" rx="2.2" fill="#b98156" stroke="#5b3d24" stroke-width="1.1"/><circle cx="26" cy="13.5" r="2.6" fill="#8ef0dc" stroke="#5b3d24" stroke-width="1.1"/><circle cx="34" cy="13.5" r="2.6" fill="#8ef0dc" stroke="#5b3d24" stroke-width="1.1"/>',prop:'<g class="npc-prop npc-tap"><line x1="40" y1="44" x2="49" y2="27" stroke="#7a5838" stroke-width="2.2" stroke-linecap="round"/><rect x="45" y="21" width="10" height="6" rx="1.4" transform="rotate(24 50 24)" fill="#9fb2ba" stroke="#374850" stroke-width="1.2"/></g>'},
+  experience:{cloak:'#626d82',hat:'<path d="M21 15c2-6 16-6 18 0Z" fill="#d9b264" stroke="#7c5b22" stroke-width="1.2"/>',prop:'<g class="npc-prop"><path d="M10 34h12v9c0 5-6 9-6 9s-6-4-6-9Z" fill="#446b5c" stroke="#d9b264" stroke-width="1.6"/><path d="M16 37v10M12 41h8" stroke="#ffe28a" stroke-width="1.4"/></g>'},
+  activities:{cloak:'#4e7356',hat:'<path d="M18 16c4-9 20-9 24 0-5-2-19-2-24 0Z" fill="#3a5942" stroke="#1f3626" stroke-width="1.3"/>',prop:'<g class="npc-prop"><line x1="42" y1="54" x2="46" y2="18" stroke="#6d533c" stroke-width="2.2" stroke-linecap="round"/><circle class="lantern-halo" cx="49" cy="25" r="7" fill="rgba(255,214,102,.42)"/><rect x="46" y="21" width="6" height="8" rx="1.6" fill="#ffe494" stroke="#8a631f" stroke-width="1.1"/></g>'},
+  contact:{cloak:'#927548',hat:'<path d="M20 15c2-6 18-6 20 0Z" fill="#ad6b57" stroke="#5e3326" stroke-width="1.2"/><path d="M35 14h8l-2 2.5h-7Z" fill="#8f513e"/>',prop:'<g class="npc-prop"><rect x="39" y="36" width="13" height="9" rx="1.5" fill="#fffdf3" stroke="#8c785b" stroke-width="1.2"/><path d="M39 37l6.5 5 6.5-5" fill="none" stroke="#b85443" stroke-width="1.2"/></g>'}
+ };
+ const p=palettes[key]||palettes.about;
+ return `<svg class="npc-svg" viewBox="6 -4 52 72" aria-hidden="true"><ellipse cx="30" cy="63" rx="14" ry="3.2" fill="rgba(25,40,30,.22)"/><g class="npc-bob-rig"><rect x="23" y="47" width="5.5" height="14" rx="2.5" fill="#3a4c40"/><rect x="31.5" y="47" width="5.5" height="14" rx="2.5" fill="#2c3c32"/><path d="M21 29h18l3 21c-7 2-17 2-24 0Z" fill="${p.cloak}" stroke="#232c26" stroke-width="1.4" stroke-linejoin="round"/><rect x="21.5" y="42" width="17" height="3" rx="1" fill="#5e4630"/><circle cx="30" cy="20" r="8.8" fill="#f3cfa8" stroke="#6d533c" stroke-width="1.3"/><path d="M21 19c1-8 17-8 18 0-4-3-14-3-18 0Z" fill="#4b392b"/><circle cx="27.5" cy="20.5" r="1.2" fill="#1e3128"/><circle cx="33" cy="20.5" r="1.2" fill="#1e3128"/><path d="M29 23.8q1.5 1.4 3 0" fill="none" stroke="#7a543c" stroke-width="1.2" stroke-linecap="round"/>${p.hat}${p.prop}</g></svg>`;
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const hosts={
  about:{name:portfolio.site.name,role:'Your host',color:'#8c6b4f'},
@@ -59,9 +85,11 @@ function renderCharacter(){
  $('#creator-level').textContent=`Level ${level()} · ${title()}`;
  $('#flavor-stats').innerHTML=flavor[chosenClass].map(([name,value])=>`<div><span>${name}</span><strong>${value}</strong></div>`).join('');
  $('#earned-skills').innerHTML=completed.size?storyKeys.filter(k=>completed.has(k)).map(k=>`<div class="skill-badge"><span aria-hidden="true">✦</span><div><strong>${skills[k][0]}</strong><p>${skills[k][1]}</p></div></div>`).join(''):'<p>Your first skill awaits at the cottage. Finish a story location to discover one.</p>';
- $$('.avatar').forEach(a=>a.dataset.gear=gear);
+ $$('.avatar').forEach(a=>{a.dataset.gear=gear;a.innerHTML=renderTravelerSvg();});
  $('.map-player').dataset.gear=gear;
  $('.map-player').setAttribute('aria-label',`${classes[chosenClass].name} carrying ${equipment[chosenClass]}`);
+ const pet=$('#map-pet');if(pet)pet.hidden=playerAddon!=='slime';
+ const guideNpc=$('.guide-identity .npc-sprite');if(guideNpc)guideNpc.innerHTML='';
  $('#level-label').textContent=`LV. ${String(level()).padStart(2,'0')} · ${title().toUpperCase()}`;
  $('#player-name').textContent=traveler;$('#entry-name').textContent=traveler;$('#entry-class').textContent=`${classes[chosenClass].name} · ${equipment[chosenClass]}`;
 }
@@ -76,6 +104,12 @@ function guide(){const n=nextStop(),done=contactUnlocked();
  $('#guide-go').textContent=done?'Visit the postkeeper →':'Take me there →';
  $('#guide-go').onclick=()=>travel(done?'contact':n);
  $('#discovery-count').textContent=`Level ${level()} · ${completed.size} / 5 stories discovered`;
+ const hudProg=$('#hud-progress'),hudNext=$('#hud-next-btn');
+ if(hudProg)hudProg.textContent=`LV. ${String(level()).padStart(2,'0')} · ${completed.size} / 5`;
+ if(hudNext){
+  hudNext.textContent=done?'Post Office Open →':`Next: ${places[n].name} →`;
+  hudNext.onclick=()=>travel(done?'contact':n);
+ }
 }
 function update(){
  $('#replay-prompt').hidden=!contactUnlocked();
@@ -90,37 +124,83 @@ function update(){
  renderCharacter();guide();if(!$('#world').hidden){drawRoutes();renderResidents();}
 }
 function anchor(k){return Village.anchor(k);}
-function drawRoutes(selected=null){
- const svg=$('#route-overlay'),map=$('.world-map');svg.setAttribute('viewBox',`0 0 ${map.clientWidth} ${map.clientHeight}`);
- const n=nextStop(),targets=selected?[selected]:free?[]:n?[n]:[];
- svg.innerHTML=targets.filter(k=>k!==currentPlace).map(k=>{const d=Village.path(Village.route(currentPlace,k));return `<path class="route-shadow" d="${d}"/><path class="gold-route" d="${d}"/>${selected?`<path class="route-spark" pathLength="100" d="${d}"/>`:''}`;}).join('');
+function drawRoutes(){
+ const svg=$('#route-overlay');if(svg)svg.innerHTML='';
 }
 function renderResidents(){
- const done=completed.size===5,fire=Village.center('activities');
- const seats=[[-100,-3],[-57,-45],[0,-61],[57,-45],[100,-3]];
- $('#village-residents').innerHTML=keys.filter(k=>revealed(k)&&(k!=='contact'||done)).map(k=>{
-  const i=storyKeys.indexOf(k);let [x,y]=anchor(k);
-  if(done&&k!=='contact'){x=fire[0]+seats[i][0];y=fire[1]+seats[i][1];}
-  else if(k==='activities'){x=fire[0]-85;y=fire[1];}
-  else if(k==='contact'){const office=Village.center(k);x=office[0]+(innerWidth<=760?-115:100);y=office[1]+(innerWidth<=760?40:128);}
-  else{x-=43;y-=5;}
-  return `<div class="resident" style="left:${x-26}px;top:${y-48}px"><span class="npc-sprite npc-${k}" aria-hidden="true"></span></div>`;
- }).join('');$('.world-map').classList.toggle('celebrating',done);
+ // RpgEngine renders and animates patrolling pixel NPCs when active.
+ if(window.RpgEngine)return;
 }
 function placePlayer(k,animate=false){
- const p=$('.map-player'),pos=anchor(k);p.style.left=(pos[0]-17)+'px';p.style.top=(pos[1]-42)+'px';
- let duration=0;
- if(animate&&!reduced.matches&&k!==currentPlace){const motion=Village.travelFrames(Village.route(currentPlace,k));duration=motion.duration;p.animate(motion.frames,{duration,easing:'linear'});}
- p.querySelector('span').textContent=k?places[k].place:'You are here';return duration;
+ if(window.RpgEngine){window.RpgEngine.paintPlayer();return 0;}
+ const p=$('.map-player'),pos=anchor(k);p.style.left=(pos[0]-24)+'px';p.style.top=(pos[1]-54)+'px';
+ return 0;
 }
-function cancelTravel(){clearTimeout(travelTimer);travelTimer=null;$('.map-player').getAnimations().forEach(a=>a.cancel());$('#skip-travel').hidden=true;$('#travel-status').textContent='';}
+function cancelTravel(){clearTimeout(travelTimer);travelTimer=null;$('#skip-travel').hidden=true;$('#travel-status').textContent='';}
 function arrive(k){cancelTravel();location.hash=k;}
-function travel(k){if(!k)return;if(k==='contact'&&!contactUnlocked()){announce('The post office opens after you finish visiting all five story locations.');return;}
- encountered.add(k);if($('#world').hidden){location.hash=k;return;}cancelTravel();drawRoutes(k);const duration=placePlayer(k,true);currentPlace=k;$('.map-player').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});$('#travel-status').textContent=`Traveling to ${places[k].place.toLowerCase()}…`;$('#skip-travel').hidden=false;$('#skip-travel').onclick=()=>arrive(k);const spark=$('.route-spark');if(spark)spark.style.animationDuration=duration+'ms';travelTimer=setTimeout(()=>arrive(k),duration+30);}
+function travel(k){
+ if(!k)return;
+ if(k==='contact'&&!(window.RpgEngine?.hasItem('lantern')||contactUnlocked())){showWorldToast('🔒 Complete the Guild Hall challenge to earn the 🏮 Guild Lantern and unlock The Post Office!');return;}
+ encountered.add(k);
+ if(window.RpgEngine&&!$('#world').hidden){
+  if(k==='activities'){window.RpgEngine.openCampfireChallenge();return;}
+  window.RpgEngine.enterScene(k);
+  return;
+ }
+ location.hash=k;
+}
 const encounters=Object.fromEntries(keys.map(k=>[k,()=>content.section(k)]));
-function renderEncounter(k){const p=places[k];$('#encounter-location').textContent=p.place;$('#chapter').innerHTML=`<span class="eyebrow">${p.place.toUpperCase()} · ${completed.has(k)?'DISCOVERED':k==='contact'?'UNLOCKED':'A STORY TO DISCOVER'}</span><h1>${content.escape(p.title)}</h1><div class="encounter-host" style="--cloak:${hosts[k].color}"><div class="npc-portrait" aria-hidden="true"><span class="npc-sprite npc-${k}"></span></div><div><span class="eyebrow">${hosts[k].role}</span><h2>${content.escape(hosts[k].name)}</h2></div></div>${encounters[k]()}<div class="chapter-actions"><button id="complete-encounter" class="primary">${k==='contact'||completed.has(k)?'Return to village':`Finish visiting ${p.place.toLowerCase()}`} →</button></div>`;
+const encounterDialogue={
+ about:{
+  explorer:'Welcome in! Kettle’s warm—curious how someone goes from Mechanical Engineering at Unilever to CS at UBC? Pull up a chair.',
+  engineer:'Welcome in! You’ll probably appreciate how supply-chain constraints and physical engineering shaped the way I build software.',
+  developer:'Hey, welcome to the cottage! Here’s the quick story behind the commits—what I’m studying, building, and optimizing right now.'
+ },
+ education:{
+  explorer:'Every path leaves footprints. Here’s how two degrees—Mechanical Engineering and Computer Science—connect together.',
+  engineer:'Theory only gets interesting when it meets real constraints. Take a look at the foundations across UBC and UP Diliman.',
+  developer:'Algorithms, systems, OS, and networking—here’s the academic foundation behind the backend work.'
+ },
+ projects:{
+  explorer:'Look around the workshop! Each build started as a real problem worth solving—click any card to see how it came together.',
+  engineer:'Everything in here was built around real constraints, deterministic logic, and careful tradeoffs. Inspect any build below.',
+  developer:'Welcome under the hood! From deterministic workout progression engines to full-stack hackathon platforms—dig into the architecture.'
+ },
+ experience:{
+  explorer:'Good work is always a team quest. Here are the commissions I’ve contributed to—from Vancouver startups to global supply chains.',
+  engineer:'Every commission here came down to bottlenecks, reliability, and measurable outcomes. Expand any role for the full breakdown.',
+  developer:'Production services, −80.4% memory optimizations, −99% DB query reductions, and AWS failover—browse the engineering log below.'
+ },
+ activities:{
+  explorer:'Pull up a log by the fire! Beyond internships, here are the student engineering teams and side quests that keep me curious.',
+  engineer:'From brain-computer interfaces to C++ hull design with OpenCascade—these student teams are where we build wild things together.',
+  developer:'Rust signal pipelines, Qt6/C++ 3D editors, and distributed network monitors—here’s what I build with UBC engineering teams.'
+ },
+ contact:{
+  explorer:'You made it all the way around Mintvale! If you’d like to collaborate, chat about projects, or swap MMO stories, send a letter.',
+  engineer:'Thanks for inspecting the whole village. Always happy to talk systems, roles, or interesting engineering problems.',
+  developer:'Quest log complete! Reach out anytime via email, LinkedIn, or GitHub—always down to build something great.'
+ }
+};
+let dialogueTimer=null;
+function renderEncounter(k){
+ const p=places[k];
+ const line=(encounterDialogue[k]&&encounterDialogue[k][chosenClass])||p.intro||'';
+ $('#encounter-location').textContent=p.place;
+ $('#chapter').innerHTML=`<span class="eyebrow">${p.place.toUpperCase()} · ${completed.has(k)?'DISCOVERED':k==='contact'?'UNLOCKED':'A STORY TO DISCOVER'}</span><h1>${content.escape(p.title)}</h1><div class="encounter-host rpg-dialogue" style="--cloak:${hosts[k].color}"><div class="npc-portrait" aria-hidden="true"><span class="npc-sprite npc-${k}"></span></div><div class="dialogue-body"><div class="dialogue-head"><span class="eyebrow">${hosts[k].role} · ${classes[chosenClass].name.toUpperCase()} DIALOGUE</span><h2>${content.escape(hosts[k].name)}</h2></div><p class="dialogue-text" id="dialogue-text"></p><button type="button" class="dialogue-skip" id="dialogue-skip" hidden>Skip ▸</button></div></div>${encounters[k]()}<div class="chapter-actions"><button id="complete-encounter" class="primary">${k==='contact'||completed.has(k)?'Return to village':`Finish visiting ${p.place.toLowerCase()}`} →</button></div>`;
  content.bind($('#chapter'),k);
- $('#complete-encounter').onclick=()=>{if(k!=='contact'&&!completed.has(k)){const before=level();completed.add(k);if(completed.size===5){celebrationPending=true;currentPlace='activities';}showReward(k,before);}location.hash='world';};
+ clearInterval(dialogueTimer);
+ const textEl=$('#dialogue-text'),skipEl=$('#dialogue-skip');
+ if(reduced.matches||!line){textEl.textContent=line;}
+ else{
+  let idx=0;textEl.textContent='';skipEl.hidden=false;
+  const finish=()=>{clearInterval(dialogueTimer);textEl.textContent=line;skipEl.hidden=true;};
+  skipEl.onclick=finish;
+  dialogueTimer=setInterval(()=>{idx+=2;textEl.textContent=line.slice(0,idx);if(idx>=line.length)finish();},18);
+ }
+ if(k!=='contact'&&!completed.has(k)){completed.add(k);update();}
+ $('#complete-encounter').textContent='Return to Mintvale →';
+ $('#complete-encounter').onclick=()=>{clearInterval(dialogueTimer);location.hash='world';};
 }
 let rewardRemaining=6000,rewardStarted=0;
 function pauseReward(){if(rewardTimer!==null){clearTimeout(rewardTimer);rewardTimer=null;rewardRemaining=Math.max(0,rewardRemaining-(performance.now()-rewardStarted));}}
@@ -280,15 +360,23 @@ function renderAtlas(selected){
  if(completed.size===5){atlasSeen=true;$('#atlas-button').classList.remove('atlas-new');$('#atlas-badge').textContent='READY';$('#atlas-button').setAttribute('aria-label','Atlas');}
  document.title='Charrmint’s Portfolio';
 }
-function route(){if(!location.hash||location.hash==='#login')history.replaceState(null,'','#atlas/about');if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'atlas';$$('.screen').forEach(s=>s.hidden=s.id!==view);$('#action-bar').hidden=view==='atlas';$('.top-right .portfolio-nav').hidden=view==='atlas';$('#journal-toggle').textContent=view==='atlas'?'View portfolio ↗':'Back to portfolio ←';document.body.classList.toggle('in-adventure',view==='world'||view==='journal');document.body.classList.toggle('reading-atlas',view==='atlas');
+function route(){if(!location.hash||location.hash==='#login')history.replaceState(null,'','#atlas/about');if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'atlas';
+ $$('.screen').forEach(s=>s.hidden=(view==='journal'?(s.id!=='journal'&&s.id!=='world'):s.id!==view));
+ $('#action-bar').hidden=true;
+ $('.top-right .portfolio-nav').hidden=view==='atlas';
+ $('#journal-toggle').textContent=view==='atlas'?'View portfolio ↗':'Back to portfolio ←';
+ document.body.classList.toggle('in-adventure',view==='world'||view==='journal');
+ document.body.classList.toggle('in-encounter',view==='journal');
+ document.body.classList.toggle('reading-atlas',view==='atlas');
  document.querySelector('.contact-nav a').href=view==='atlas'?'#atlas/contact':'#contact';
 
+ if(view==='world'||view==='journal'){update();placePlayer(currentPlace);if(!roamRaf)startWorldRoam();}
  if(places[k]){currentPlace=k;encountered.add(k);renderEncounter(k);}
- if(view==='world'){update();placePlayer(currentPlace);}
  document.title='Charrmint’s Portfolio';
  if(view!=='world'){clearTimeout(rewardTimer);rewardTimer=null;$('#reward').hidden=true;}
  if(view==='atlas'){renderAtlas(k.split('/')[1]);}
- else{window.scrollTo(0,0);(view==='journal'?$('#chapter'):$('#main')).focus({preventScroll:true});}
+ else if(view==='journal'){$('#chapter').scrollTop=0;$('#chapter').focus({preventScroll:true});}
+ else{window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
  if(view==='world'&&celebrationPending&&$('#reward').hidden){celebrationPending=false;$('#celebration-dialog').showModal();}
 }
 function openAtlas(){if(completed.size===5){location.hash='atlas';}else{$('#atlas-info-copy').textContent=`You’re Level ${level()}, with ${completed.size} of 5 skills discovered.`;$('#atlas-info').showModal();}}
@@ -304,7 +392,9 @@ $('#journey-button').onclick=openJourney;$('#atlas-button').onclick=openAtlas;$(
 $('#leave-world').onclick=()=>location.hash='atlas/about';$$('[data-section]').forEach(b=>b.onclick=()=>travel(b.dataset.section));
 $('#customize').onclick=$('#edit-traveler').onclick=openCharacter;
 $('#traveler-name').addEventListener('input',()=>{traveler=$('#traveler-name').value.trim()||'Wandering visitor';$('#entry-name').textContent=traveler;$('#player-name').textContent=traveler;});
-$$('[data-color]').forEach(b=>b.onclick=()=>{document.documentElement.style.setProperty('--cloak',{fern:'#527f64',clay:'#b56e53',iris:'#7b75a5'}[b.dataset.color]);$$('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+$$('[data-color]').forEach(b=>b.onclick=()=>{playerCloak=b.dataset.color;document.documentElement.style.setProperty('--cloak',cloakPalette[b.dataset.color]||'#386248');$$('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCharacter();});
+$$('[data-hat]').forEach(b=>b.onclick=()=>{playerHat=b.dataset.hat;$$('[data-hat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCharacter();});
+$$('[data-addon]').forEach(b=>b.onclick=()=>{playerAddon=b.dataset.addon;$$('[data-addon]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCharacter();});
 $('#save-character').onclick=()=>{const entering=enteringMintvale||newAdventure,restarting=newAdventure;enteringMintvale=false;newAdventure=false;$('#character-dialog').close();update();if(entering){location.hash='world';announce((restarting?'New adventure started. ':'Entering Mintvale. ')+`Level ${level()}, ${classes[chosenClass].name} route.`);}else announce(classes[chosenClass].name+' route selected. Your completed visits are kept.');};
 $('#character-dialog').addEventListener('close',()=>{enteringMintvale=false;newAdventure=false;});
 $('#direction-button').onclick=()=>$('#direction-dialog').showModal();
@@ -375,3 +465,66 @@ document.addEventListener('click',e=>{
  dialog.showModal();
 });
 $('#photo-lightbox')?.addEventListener('click',e=>{if(e.target===$('#photo-lightbox'))$('#photo-lightbox').close();});
+
+// ==========================================================================
+// Phase 2C: Connect RpgEngine (Overworld + Playable Interior Instances)
+// ==========================================================================
+const worldFlyerIds=['wf-dragon','wf-birds','wf-airship'];
+const fountainFortunes=[
+ '✦ A coin splashes! Fortune: Your next deploy will pass on the first try.',
+ '✦ Ripples shimmer! Fortune: Zero N+1 queries lie ahead on your path.',
+ '✦ The water glows! Fortune: An unexpected side quest will become your favorite build.',
+ '✦ Clink! Fortune: May your cache hit rate stay above 99% today.',
+ '✦ A gentle chime! Fortune: Take a breath—even heroes rest by the campfire.'
+];
+function showWorldToast(msg){
+ const t=$('#world-toast');if(!t)return;
+ clearTimeout(worldToastTimer);
+ t.textContent=msg;t.hidden=false;
+ worldToastTimer=setTimeout(()=>{t.hidden=true;},3600);
+}
+function triggerWorldFlyer(){
+ if(reduced.matches||document.hidden||$('#world').hidden||(window.RpgEngine&&window.RpgEngine.getScene()!=='overworld'))return;
+ const id=worldFlyerIds[worldFlyerIdx%worldFlyerIds.length];
+ worldFlyerIdx++;
+ const el=$('#'+id);if(!el)return;
+ el.style.setProperty('--wf-y',(8+Math.floor(Math.random()*36))+'%');
+ el.classList.remove('flying');void el.offsetWidth;el.classList.add('flying');
+}
+function startWorldRoam(){
+ if(window.RpgEngine){
+  window.RpgEngine.setCallbacks({
+   onVisit:id=>{
+    if(id!=='contact'&&!completed.has(id)){
+     completed.add(id);
+     update();
+    }
+   },
+   onQuickRead:id=>{location.hash=id;},
+   isContactOpen:()=>contactUnlocked(),
+   getCloak:()=>playerCloak,
+   getHat:()=>playerHat,
+   getAddon:()=>playerAddon,
+   onToast:showWorldToast,
+   onSummonDragon:()=>{
+    const d=$('#wf-dragon');if(!d)return;
+    d.style.setProperty('--wf-y','18%');
+    d.classList.remove('flying');void d.offsetWidth;d.classList.add('flying');
+   }
+  });
+  window.RpgEngine.start('overworld');
+ }
+ if(!worldFlyerTimer){
+  setTimeout(triggerWorldFlyer,1800);
+  worldFlyerTimer=setInterval(triggerWorldFlyer,14000);
+ }
+}
+$('#fountain-btn')?.addEventListener('click',e=>{
+ e.stopPropagation();
+ showWorldToast(fountainFortunes[Math.floor(Math.random()*fountainFortunes.length)]);
+});
+$('#hud-char-btn')?.addEventListener('click',openCharacter);
+$('#journal')?.addEventListener('click',e=>{if(e.target===$('#journal'))location.hash='world';});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#journal').hidden&&!$('dialog[open]'))location.hash='world';});
+window.addEventListener('hashchange',()=>{if(location.hash==='#world'&&window.RpgEngine&&!$('#world').hidden){window.RpgEngine.paintPlayer();}});
+if(location.hash==='#world')startWorldRoam();
