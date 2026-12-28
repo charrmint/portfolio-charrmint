@@ -4250,19 +4250,6 @@ body.in-adventure .topbar{display:none!important}
   }
   #world .world-toast{pointer-events:none!important}
 
-  /* Prevent sticky mobile :hover glow & tilt on mini-game choices after tapping! */
-  @media(hover:none),(pointer:coarse){
-    .play-card:hover,
-    .challenge-choice:hover,
-    .camp-log-btn:hover,
-    .forge-plate:hover,
-    .forge-ingot:hover{
-      transform:none!important;
-      box-shadow:none!important;
-      border-color:inherit;
-    }
-  }
-
   /* 3. Bottom-Right Circle Action Cluster (A Interact + B Equipped Item + Expandable Tray) */
   .touch-actions{
     display:flex;
@@ -4285,36 +4272,15 @@ body.in-adventure .topbar{display:none!important}
   }
 }
 
-/* Top-level mobile adventure anti-selection + no sticky hover on touch */
+/* Top-level mobile adventure anti-selection + no sticky focus ring on touch taps */
 body.in-adventure{
   user-select:none;
   -webkit-user-select:none;
   -webkit-touch-callout:none;
 }
-@media(hover:none),(pointer:coarse){
-  .play-card:hover,
-  .challenge-choice:hover,
-  .camp-log-btn:hover,
-  .forge-plate:hover,
-  .forge-ingot:hover{
-    transform:none!important;
-    box-shadow:none!important;
-  }
-  .camp-log-btn:hover,
-  .camp-log-btn:focus,
-  .camp-log-btn:focus-visible{
-    border-color:#9e7544!important;
-    outline:none!important;
-    background:#432c1d!important;
-    transform:none!important;
-  }
-  .play-card:focus,
-  .play-card:focus-visible,
-  .challenge-choice:focus,
-  .challenge-choice:focus-visible{
-    outline:none!important;
-  }
-}
+.camp-log-btn:focus:not(:focus-visible),
+.play-card:focus:not(:focus-visible),
+.challenge-choice:focus:not(:focus-visible){outline:none}
 
 @media(max-width:900px),(pointer:coarse){
   .touch-item-cluster{
