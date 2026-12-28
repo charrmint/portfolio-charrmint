@@ -4102,33 +4102,345 @@ body.in-adventure .topbar{display:none!important}
 .shop-buy-btn:hover{background:#523724;transform:translateY(-1px)}
 .shop-buy-btn.active{background:#2d5a40;color:#fff8dc;border-color:#1c3d2a}
 
-/* Mobile / Touch RPG Action Controls */
-.touch-actions{
-  display:none;
-  position:absolute;
-  right:12px;
-  bottom:78px;
-  z-index:11;
-  flex-direction:column;
-  gap:8px;
-}
-.touch-actions button{
-  padding:9px 14px;
-  border-radius:4px;
-  border:2px solid #1d120b;
-  background:#3b271a;
-  color:#fff4d2;
-  font-family:var(--mono);
-  font-size:12px;
-  font-weight:700;
-  box-shadow:inset 0 0 0 2px #d9a441,0 4px 0 rgba(16,10,6,.45);
-}
+/* ==========================================================================
+   Mobile Game HUD (Hidden on Desktop, Active on <=900px / Touch)
+   ========================================================================== */
+.hud-menu-toggle,
+.hud-back-mobile,
+.mobile-dpad,
+.touch-actions{display:none}
+
 @media(max-width:900px),(pointer:coarse){
-  .touch-actions{display:flex}
-  #world .map-tip{display:none}
+  /* 1. Clean Single-Row Top HUD + Collapsible Top-Right Menu Drawer */
+  #world .world-hud-top{
+    top:8px;
+    left:8px;
+    right:8px;
+    align-items:flex-start;
+    gap:6px;
+    flex-wrap:nowrap;
+  }
+  #world .hud-left{
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    gap:5px;
+    min-width:0;
+    overflow:hidden;
+  }
+  #world .hud-left .hud-back{display:none}
+  #world .hud-title{
+    padding:4px 8px;
+    font-size:10.5px;
+    min-width:0;
+  }
+  #world .hud-title strong{
+    font-size:11px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:118px;
+    display:block;
+  }
+  #world .hud-title span{font-size:9px}
+  #world .hud-pill{
+    padding:5px 8px;
+    font-size:11px;
+    white-space:nowrap;
+  }
+  #world .hud-exit{padding:5px 8px;font-size:10.5px}
+  .hud-menu-toggle{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    width:36px;
+    height:34px;
+    flex:none;
+    font-size:15px;
+    line-height:1;
+    pointer-events:auto!important;
+    transition:transform .2s ease;
+  }
+  .world-hud-top.menu-open .hud-menu-toggle{transform:rotate(180deg)}
+
+  /* Collapsible Top-Right Drawer holding Home, Quick Read, Themes, and Traveler */
+  #world .hud-right{
+    display:none!important;
+    position:absolute;
+    top:42px;
+    right:0;
+    z-index:25;
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
+    min-width:168px;
+    padding:10px;
+    border-radius:6px;
+    border:3px solid #1d120b;
+    background:#3b271a;
+    box-shadow:inset 0 0 0 2px #7c5638,0 10px 24px rgba(10,6,4,.58);
+  }
+  #world .world-hud-top.menu-open .hud-right{display:flex!important}
+  .hud-back-mobile{display:inline-flex!important;justify-content:center}
+  #world .hud-right .hud-pill{justify-content:center;width:100%}
+  #world .hud-right .hud-themes{display:flex;justify-content:center;width:100%}
+  #world .hud-right .hud-themes button{flex:1;justify-content:center;padding:6px 0}
+
+  /* Hide desktop-only overlays that crowd phone screens */
+  #world .rpg-hotbar,
+  #world .world-minimap,
+  #world .map-tip,
+  #world .proximity-prompt{display:none!important}
+
+  /* 2. Bottom-Left Translucent Handheld Virtual D-Pad */
+  .mobile-dpad{
+    display:grid;
+    grid-template-columns:46px 46px 46px;
+    grid-template-rows:46px 46px 46px;
+    gap:2px;
+    position:absolute;
+    left:14px;
+    bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index:16;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .dpad-btn{
+    display:grid;
+    place-items:center;
+    border:2px solid rgba(28,18,12,.85);
+    border-radius:10px;
+    background:rgba(46,32,22,.66);
+    color:#fff5dc;
+    font-size:15px;
+    font-weight:700;
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+    box-shadow:inset 0 0 0 1.5px rgba(217,164,65,.45),0 3px 0 rgba(16,10,6,.42);
+    padding:0;
+  }
+  .dpad-btn.pressed{
+    background:rgba(217,164,65,.88);
+    color:#1e120a;
+    transform:scale(.94);
+  }
+  .dpad-up{grid-column:2;grid-row:1}
+  .dpad-left{grid-column:1;grid-row:2}
+  .dpad-center{
+    grid-column:2;
+    grid-row:2;
+    border-radius:50%;
+    background:rgba(36,24,16,.48);
+    border:2px solid rgba(217,164,65,.3);
+    margin:8px;
+  }
+  .dpad-right{grid-column:3;grid-row:2}
+  .dpad-down{grid-column:2;grid-row:3}
+
+  /* 3. Bottom-Right Circle Action Cluster (A Interact + B Equipped Item + Expandable Tray) */
+  .touch-actions{
+    display:flex;
+    align-items:flex-end;
+    gap:12px;
+    position:absolute;
+    right:14px;
+    bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index:16;
+    touch-action:manipulation;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .touch-item-cluster{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
+  .touch-circle{
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    border:3px solid #1d120b;
+    background:rgba(59,39,26,.82);
+    color:#fff5dc;
+    box-shadow:inset 0 0 0 2px rgba(217,164,65,.65),0 5px 0 rgba(16,10,6,.48);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+    padding:0;
+    transition:transform .12s ease,background .15s ease,box-shadow .15s ease;
+  }
+  .touch-circle:active{transform:scale(.92)}
+  .touch-interact{
+    width:66px;
+    height:66px;
+    font-size:24px;
+  }
+  .touch-interact.ready{
+    background:rgba(44,96,62,.94);
+    box-shadow:inset 0 0 0 2.5px #ffe28a,0 0 18px rgba(255,226,138,.55),0 5px 0 rgba(16,10,6,.48);
+    color:#fff8d2;
+  }
+  .touch-use{
+    width:54px;
+    height:54px;
+    font-size:20px;
+  }
+  .touch-use.has-item{
+    background:rgba(53,89,63,.9);
+    box-shadow:inset 0 0 0 2px #ffe28a,0 4px 0 rgba(16,10,6,.48);
+  }
+  .touch-pixel-icon{
+    width:26px;
+    height:26px;
+    object-fit:contain;
+    image-rendering:pixelated;
+    filter:drop-shadow(0 2px 0 rgba(0,0,0,.45));
+  }
+  .touch-tray-toggle{
+    width:36px;
+    height:22px;
+    border-radius:999px;
+    border:2px solid #1d120b;
+    background:rgba(59,39,26,.88);
+    color:#ffe28a;
+    font-size:10px;
+    line-height:1;
+    display:grid;
+    place-items:center;
+    padding:0;
+    box-shadow:0 2px 0 rgba(16,10,6,.45);
+  }
+  .touch-tray-toggle[aria-expanded="true"]{transform:rotate(180deg)}
+  .touch-item-tray{
+    position:absolute;
+    bottom:calc(100% + 8px);
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:7px;
+    border-radius:8px;
+    border:3px solid #1d120b;
+    background:#3b271a;
+    box-shadow:inset 0 0 0 2px #7c5638,0 10px 24px rgba(10,6,4,.58);
+  }
+  .touch-item-tray[hidden]{display:none!important}
+  .tray-slot{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:6px 10px;
+    border-radius:5px;
+    border:2px solid #24160e;
+    background:#523724;
+    color:#f8edd2;
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .tray-slot.locked{opacity:.48}
+  .tray-slot.locked .touch-pixel-icon{filter:brightness(0) opacity(.45)}
+  .tray-slot.owned{background:#35593f;box-shadow:inset 0 0 0 1.5px #d9a441}
+  .tray-slot.active{box-shadow:inset 0 0 0 2px #ffe28a}
+
+  /* 4. Zero-Overflow Mobile Dialogues, Scrolls & Mini-Games */
+  .rpg-inspect-dialog{
+    width:calc(100vw - 20px)!important;
+    max-width:calc(100vw - 20px)!important;
+    max-height:84dvh!important;
+    margin:auto!important;
+    box-sizing:border-box;
+    overflow:visible;
+  }
+  .rpg-inspect-dialog::before,
+  .rpg-inspect-dialog::after{
+    left:-4px!important;
+    right:-4px!important;
+    height:14px!important;
+  }
+  .rpg-inspect-dialog .rpg-inspect-body{
+    padding:16px 14px 18px!important;
+    max-height:calc(84dvh - 24px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    box-sizing:border-box;
+  }
+  .rpg-inspect-dialog .inspect-dialogue{
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    min-height:0!important;
+    gap:10px;
+  }
+  .rpg-inspect-dialog .inspect-line{font-size:14px;line-height:1.5}
+  .rpg-inspect-dialog h2{font-size:20px}
+  .rpg-inspect-dialog .tavern-cards{grid-template-columns:1fr!important;gap:8px}
+  .rpg-inspect-dialog .play-card{min-height:0!important;padding:12px 14px!important}
+  .rpg-inspect-dialog .forge-grid{grid-template-columns:1fr!important;gap:10px}
+  .rpg-inspect-dialog .orrery-stage{grid-template-columns:1fr!important;gap:12px}
+  .rpg-inspect-dialog .orrery-svg{width:156px;height:156px}
+  .rpg-inspect-dialog .camp-crests{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .rpg-inspect-dialog .comp-grid{grid-template-columns:1fr!important}
+  .rpg-inspect-dialog .shop-row{flex-wrap:wrap;gap:8px}
+  .rpg-inspect-dialog .shop-buy-btn{width:100%}
+  #character-dialog{
+    width:calc(100vw - 20px)!important;
+    max-width:calc(100vw - 20px)!important;
+    max-height:86dvh!important;
+    overflow-y:auto!important;
+  }
+  #journal .encounter-shell{
+    width:calc(100vw - 20px)!important;
+    max-width:calc(100vw - 20px)!important;
+    max-height:86dvh!important;
+    padding:16px 14px!important;
+  }
+  #world .world-toast{
+    top:54px;
+    bottom:auto;
+    max-width:calc(100vw - 24px);
+    font-size:11.5px;
+    padding:7px 11px;
+  }
 }
 
-/* Fix Night-Mode Selected Button Contrast in Character Creator + Hide Legacy Skills Section */
+/* Comprehensive Night & Sunset Text/Surface Contrast Fixes */
+:root[data-theme="night"] .eyebrow{color:#9bd6ad!important}
+:root[data-theme="night"] .rpg-inspect-dialog .eyebrow,
+:root[data-theme="night"] #journal .encounter-shell .eyebrow{color:#6e4b2a!important}
+:root[data-theme="night"] dialog:not(.rpg-inspect-dialog) .close{color:#e6f0e8}
+:root[data-theme="night"] dialog:not(.rpg-inspect-dialog) .close:hover{background:rgba(255,255,255,.1)}
+:root[data-theme="night"] .rpg-inspect-dialog .close{color:#3a2310!important;background:#fbf3dc!important}
+:root[data-theme="night"] #character-dialog label,
+:root[data-theme="night"] #character-dialog legend,
+:root[data-theme="night"] #character-dialog strong{color:#ebf2ea}
+:root[data-theme="night"] #character-dialog .small-note,
+:root[data-theme="night"] #character-dialog .access-note,
+:root[data-theme="night"] #character-dialog #class-hint,
+:root[data-theme="night"] #character-dialog .creator-preview>span{color:#b4c9bc}
+:root[data-theme="night"] #character-dialog #flavor-stats>div{
+  background:#1f3329!important;
+  border:1px solid #3c5c4b!important;
+  color:#ebf2ea!important;
+}
+:root[data-theme="night"] #character-dialog #flavor-stats>div span,
+:root[data-theme="night"] #character-dialog #flavor-stats>div small{color:#a8c8b6!important}
+:root[data-theme="night"] #character-dialog #flavor-stats>div strong,
+:root[data-theme="night"] #character-dialog #flavor-stats>div b{color:#ffe699!important}
+:root[data-theme="night"] #character-dialog .swatches button,
+:root[data-theme="night"] #character-dialog .class-picker button{
+  background:#16241d!important;
+  border-color:#3b5849!important;
+  color:#e4efe6!important;
+}
+:root[data-theme="night"] #character-dialog .swatches button:hover,
+:root[data-theme="night"] #character-dialog .class-picker button:hover{
+  background:#22382d!important;
+}
 :root[data-theme="night"] #character-dialog button[aria-pressed="true"]{
   background:#2d5a40!important;
   color:#fff8e0!important;
@@ -4138,6 +4450,20 @@ body.in-adventure .topbar{display:none!important}
 :root[data-theme="night"] #character-dialog button[aria-pressed="true"] strong,
 :root[data-theme="night"] #character-dialog button[aria-pressed="true"] b{
   color:#fff8e0!important;
+}
+:root[data-theme="night"] .theme-switcher button{color:#b9cdc0}
+:root[data-theme="night"] .theme-switcher button[aria-pressed="true"]{
+  background:#2d5a40;
+  color:#fff8e0;
+}
+:root[data-theme="night"] #world .hud-themes button[aria-pressed="true"]{
+  background:#d9a441;
+  color:#1d120b;
+}
+:root[data-theme="sunset"] .eyebrow{color:#8c4b27}
+:root[data-theme="sunset"] #character-dialog #flavor-stats>div{
+  background:#f0dfc6;
+  color:#2b1e14;
 }
 #character-dialog .skill-collection{display:none}
 

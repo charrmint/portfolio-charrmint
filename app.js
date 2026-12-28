@@ -328,7 +328,14 @@ function renderAtlas(selected){
  const key=selected==='resume'&&hasResume?'resume':places[selected]?selected:'about';
  const label=k=>k==='resume'?portfolio.resume.title:k==='contact'?'Contact':places[k].name;
  if(!atlasRendered){
-  $('#atlas-nav').innerHTML=atlasKeys.map((k,i)=>`<a href="#atlas/${k}" data-atlas-key="${k}"><span class="nav-line" aria-hidden="true"></span><span class="nav-num">${String(i+1).padStart(2,'0')}</span><span class="nav-text">${content.escape(label(k))}</span></a>`).join('');
+  $('#atlas-nav').innerHTML=atlasKeys.map((k,i)=>`<a href="#chapter-${k}" data-atlas-key="${k}"><span class="nav-line" aria-hidden="true"></span><span class="nav-num">${String(i+1).padStart(2,'0')}</span><span class="nav-text">${content.escape(label(k))}</span></a>`).join('');
+  $$('#atlas-nav a').forEach(a=>a.addEventListener('click',e=>{
+   e.preventDefault();
+   const k=a.dataset.atlasKey;
+   setActiveAtlasNav(k);
+   const target=$('#chapter-'+k);
+   if(target)target.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+  }));
   $('#atlas-content').innerHTML=atlasKeys.map((k,i)=>`<section class="atlas-chapter" id="chapter-${k}" data-chapter="${k}"><header class="chapter-divider"><span class="chapter-tag">${String(i+1).padStart(2,'0')}</span><h2>${content.escape(label(k))}</h2><span class="chapter-rule" aria-hidden="true"></span></header>${k==='resume'?content.resume():content.section(k,true)}</section>`).join('');
   atlasRendered=true;
   if(atlasObserver)atlasObserver.disconnect();
@@ -357,7 +364,12 @@ function renderAtlas(selected){
  if(completed.size===5){atlasSeen=true;$('#atlas-button').classList.remove('atlas-new');$('#atlas-badge').textContent='READY';$('#atlas-button').setAttribute('aria-label','Atlas');}
  document.title='Rutherford Calawagan';
 }
-function route(){if(!location.hash||location.hash==='#login')history.replaceState(null,'','#atlas/about');if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'atlas';
+function goHome(sectionKey){
+ if(location.hash){history.pushState(null,'',location.pathname+location.search);}
+ route(sectionKey);
+ if(!sectionKey)window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
+}
+function route(sectionOverride){if(location.hash==='#login')history.replaceState(null,'',location.pathname+location.search);if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=!k||k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'atlas';
  $$('.screen').forEach(s=>s.hidden=(view==='journal'?(s.id!=='journal'&&s.id!=='world'):s.id!==view));
  $('#action-bar').hidden=true;
  $('.top-right .portfolio-nav').hidden=view==='atlas';
@@ -365,28 +377,30 @@ function route(){if(!location.hash||location.hash==='#login')history.replaceStat
  document.body.classList.toggle('in-adventure',view==='world'||view==='journal');
  document.body.classList.toggle('in-encounter',view==='journal');
  document.body.classList.toggle('reading-atlas',view==='atlas');
- document.querySelector('.contact-nav a').href=view==='atlas'?'#atlas/contact':'#contact';
+ document.querySelector('.contact-nav a').href=view==='atlas'?'#chapter-contact':'#contact';
 
  if(view==='world'||view==='journal'){update();placePlayer(currentPlace);if(!roamRaf)startWorldRoam();}
  if(places[k]){currentPlace=k;encountered.add(k);renderEncounter(k);}
  document.title='Rutherford Calawagan';
  if(view!=='world'){clearTimeout(rewardTimer);rewardTimer=null;$('#reward').hidden=true;}
- if(view==='atlas'){renderAtlas(k.split('/')[1]);}
+ if(view==='atlas'){renderAtlas(sectionOverride||(k.startsWith('atlas/')?k.split('/')[1]:''));}
  else if(view==='journal'){$('#chapter').scrollTop=0;$('#chapter').focus({preventScroll:true});}
  else{window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
  if(view==='world'&&celebrationPending&&$('#reward').hidden){celebrationPending=false;$('#celebration-dialog').showModal();}
 }
-function openAtlas(){if(completed.size===5){location.hash='atlas';}else{$('#atlas-info-copy').textContent=`You’re Level ${level()}, with ${completed.size} of 5 skills discovered.`;$('#atlas-info').showModal();}}
+function openAtlas(){if(completed.size===5){goHome();}else{$('#atlas-info-copy').textContent=`You’re Level ${level()}, with ${completed.size} of 5 skills discovered.`;$('#atlas-info').showModal();}}
 function roll(){const pool=storyKeys.filter(k=>!completed.has(k));const choices=pool.length?pool:storyKeys;const face=1+Math.floor(Math.random()*6);rollTarget=choices[(face-1)%choices.length];$('#dice-face').textContent=String(face);$('#dice-result').textContent=`You rolled ${face}. Your suggested side quest: ${places[rollTarget].place} — ${places[rollTarget].name}. Travel there, roll again, or keep your own course.`;}
 function openCharacter(){$('#traveler-name').value=traveler==='Wandering visitor'?'':traveler;$('#character-title').textContent=newAdventure||enteringMintvale?'Create your traveler':'Edit your traveler';$('#save-character').textContent=newAdventure||enteringMintvale?'Enter Mintvale →':'Save character →';renderCharacter();$('#character-dialog').showModal();}
 function openJourney(){if(location.hash==='#world'){$('#guide-title').focus();$('#guide').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});}else location.hash='world';}
 $('#login-form').onsubmit=e=>{e.preventDefault();newAdventure=false;location.hash='world';};
 $('#mintvale-entry').onclick=e=>{e.preventDefault();enteringMintvale=true;openCharacter();};
 const mobileMintvale=$('#mobile-mintvale');if(mobileMintvale)mobileMintvale.onclick=e=>{e.preventDefault();enteringMintvale=true;openCharacter();};
-$('#journal-toggle').onclick=()=>{location.hash='atlas';};
+$('#journal-toggle').onclick=()=>goHome();
+$$('.brand, .hud-back, .hud-back-mobile, .direct-portfolio').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goHome();}));
+document.querySelector('.contact-nav a')?.addEventListener('click',e=>{if(document.body.classList.contains('reading-atlas')){e.preventDefault();renderAtlas('contact');}});
 $('#mode-toggle').onclick=()=>{free=!free;update();announce(free?'Explore in any order. Places gain color when visited. The post office opens after all five story visits.':'Your suggested route is highlighted again.');};
 $('#journey-button').onclick=openJourney;$('#atlas-button').onclick=openAtlas;$('#character-button').onclick=openCharacter;
-$('#leave-world').onclick=()=>location.hash='atlas/about';$$('[data-section]').forEach(b=>b.onclick=()=>travel(b.dataset.section));
+$('#leave-world').onclick=()=>goHome();$$('[data-section]').forEach(b=>b.onclick=()=>travel(b.dataset.section));
 $('#customize').onclick=$('#edit-traveler').onclick=openCharacter;
 $('#traveler-name').addEventListener('input',()=>{traveler=$('#traveler-name').value.trim()||'Wandering visitor';$('#entry-name').textContent=traveler;$('#player-name').textContent=traveler;});
 $$('[data-color]').forEach(b=>b.onclick=()=>{playerCloak=b.dataset.color;document.documentElement.style.setProperty('--cloak',cloakPalette[b.dataset.color]||'#386248');$$('[data-color]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCharacter();});
@@ -401,7 +415,7 @@ $('#celebration-dialog').addEventListener('close',()=>{if(location.hash==='#worl
 $('#celebration-atlas').onclick=()=>{$('#celebration-dialog').close();openAtlas();};$('#celebration-contact').onclick=()=>$('#celebration-dialog').close();
 $('.skip').onclick=e=>{e.preventDefault();$('#main').focus();};
 window.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||$('dialog[open]')||$('#action-bar').hidden||e.target.closest('input,textarea,select,[contenteditable]'))return;const actions={'1':openJourney,'2':openCharacter,'3':()=>$('#roll-dice').click(),'4':openAtlas};if(actions[e.key]){e.preventDefault();actions[e.key]();}});
-window.addEventListener('hashchange',route);window.addEventListener('resize',()=>{if(!$('#world').hidden){const wasTraveling=travelTimer!==null,target=currentPlace;cancelTravel();Village.layout();update();placePlayer(currentPlace);if(wasTraveling)arrive(target);}});
+window.addEventListener('hashchange',()=>route());window.addEventListener('popstate',()=>route());window.addEventListener('resize',()=>{if(!$('#world').hidden){const wasTraveling=travelTimer!==null,target=currentPlace;cancelTravel();Village.layout();update();placePlayer(currentPlace);if(wasTraveling)arrive(target);}});
 // Personal identity comes from content/site.json; the adventure design stays in code.
 $('.brand-world').textContent=portfolio.site.name;
 $('.brand-name').textContent='Portfolio';
