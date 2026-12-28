@@ -664,7 +664,7 @@
     const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
     const c = window.ContentRenderer;
     if (!modal || !body) return;
-    let shopMsg = '';
+    let shopAlert = null; // { title, body, icon }
     function draw() {
       body.innerHTML = `<div class="challenge-card shop-card">
         <div class="challenge-top">
@@ -673,7 +673,6 @@
         </div>
         <h2>Village Outfitter Shop</h2>
         <p class="comp-intro">Spend Gold earned from mini-games, smashing ore boulders, and fishing!</p>
-        ${shopMsg ? `<p class="shop-msg" role="status">${c.escape(shopMsg)}</p>` : ''}
         <div class="shop-grid">${SHOP_ITEMS.map(it => {
           const owned = shopOwned.has(it.id);
           const hiddenMystery = Boolean(it.mystery && !owned);
@@ -688,13 +687,24 @@
             <button type="button" class="shop-buy-btn${(activeSkin || activeWings) ? ' active' : ''}" data-shop="${it.id}">${btnText}</button>
           </div>`;
         }).join('')}</div>
-      </div>`;
+      </div>${shopAlert ? `<div class="shop-alert-backdrop" id="shop-alert-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="shop-alert-title">
+        <div class="shop-alert-box">
+          <img class="shop-alert-icon" src="${shopAlert.icon}" alt="">
+          <h3 id="shop-alert-title">${c.escape(shopAlert.title)}</h3>
+          <p>${c.escape(shopAlert.body)}</p>
+          <button type="button" class="shop-buy-btn active" id="shop-alert-ok">Got it</button>
+        </div>
+      </div>` : ''}`;
       body.querySelectorAll('[data-shop]').forEach(btn => btn.addEventListener('click', () => {
         const it = SHOP_ITEMS.find(x => x.id === btn.dataset.shop);
         if (!it) return;
         if (!shopOwned.has(it.id)) {
           if (goldCount < it.cost) {
-            shopMsg = `Not enough Gold! Need ${it.cost}g (you have ${goldCount}g). Complete mini-games, smash rocks, or go fishing!`;
+            shopAlert = {
+              icon: 'assets/na/items/coin.png',
+              title: 'Not Enough Gold',
+              body: `You need ${it.cost}g (you currently have ${goldCount}g). Complete room mini-games, smash ore rocks, or go fishing to earn more Gold!`
+            };
             draw();
             return;
           }
@@ -704,22 +714,28 @@
           if (it.skin) skinOverride = it.skin;
           if (it.wings) { wingsEquipped = true; playChime(); }
           if (it.id === 'fireworks') { closeInspect(); launchFireworks(); return; }
-          shopMsg = it.wings
-            ? '🪽 Unlocked Celestial Wings! You can now fly over cliffs, water & walls — soar north to the Snowy Summit!'
-            : `🎉 Purchased ${it.name}!`;
+          shopAlert = {
+            icon: it.img,
+            title: it.wings ? 'Celestial Wings Unlocked!' : `Purchased ${it.name}!`,
+            body: it.wings
+              ? 'You can now soar over cliffs, water & walls — fly straight north to reach the Snowy Mountaintop Summit!'
+              : `${it.name} is now yours and ready to use.`
+          };
         } else {
           if (it.wings) {
             wingsEquipped = !wingsEquipped;
-            shopMsg = wingsEquipped ? '🪽 Celestial Wings equipped! Soar freely over cliffs and water.' : 'Landed — Celestial Wings folded.';
+            shopAlert = { icon: it.img, title: wingsEquipped ? 'Wings Equipped' : 'Wings Folded', body: wingsEquipped ? 'Soar freely over cliffs, water, and buildings!' : 'You have landed back on foot.' };
           } else if (it.skin) {
             skinOverride = skinOverride === it.skin ? null : it.skin;
-            shopMsg = skinOverride ? `Equipped ${it.name}!` : 'Switched back to your starter avatar.';
+            shopAlert = { icon: it.img, title: skinOverride ? `Wearing ${it.name}` : 'Starter Avatar', body: skinOverride ? `Your RPG character is now wearing ${it.name}!` : 'Switched back to your starter avatar.' };
           } else if (it.id === 'fireworks') {
             closeInspect(); launchFireworks(); return;
           }
         }
         draw();
       }));
+      $('#shop-alert-ok')?.addEventListener('click', () => { shopAlert = null; draw(); });
+      $('#shop-alert-backdrop')?.addEventListener('click', e => { if (e.target.id === 'shop-alert-backdrop') { shopAlert = null; draw(); } });
     }
     draw();
     if (!modal.open) modal.showModal();
