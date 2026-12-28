@@ -76,6 +76,9 @@
     darkGrass0: ['floor', 11, 12],
     darkGrass1: ['floor', 12, 12],
     darkGrass2: ['floor', 13, 12],
+    snow0: ['floor', 1, 15],
+    snow1: ['floor', 2, 19],
+    snow2: ['floor', 3, 19],
     dirt0: ['floor', 1, 8],
     dirt1: ['floor', 5, 8],
     dirt2: ['floor', 9, 9],
@@ -167,6 +170,8 @@
     treeBlossomSingle: ['nature', 14, 0, 2, 2],
     treeAutumn: ['nature', 9, 18, 3, 3],
     treeSnow: ['nature', 6, 18, 3, 3],
+    treeSnowPine: ['nature', 8, 0, 2, 2],
+    treeSnowCluster: ['nature', 8, 2, 4, 3],
     bush: ['nature', 0, 10, 1, 1],
     bushRound: ['nature', 1, 10, 1, 1],
     fern: ['nature', 4, 11, 1, 1],
@@ -589,17 +594,21 @@
     }
   }
 
-  function drawHero(g, cloakKey, dir, frame, cx, footY, sizePx, equippedId = null, tick = 0, swingTimer = 0, sailing = false) {
+  function drawHero(g, cloakKey, dir, frame, cx, footY, sizePx, equippedId = null, tick = 0, swingTimer = 0, sailing = false, skinOverride = null, flying = false) {
+    const sheet = skinOverride || CLOAK_TO_HERO[cloakKey] || 'Boy';
     if (sailing) {
       // Sailing inside the repaired rowboat with water wake!
       const bob = Math.sin(tick * 0.1) * 3;
       drawProp(g, 'boatRepaired', cx - sizePx * 0.9, footY - sizePx * 0.65 + bob, sizePx * 1.8, sizePx * 0.85, tick);
-      drawChar(g, CLOAK_TO_HERO[cloakKey] || 'Boy', dir, 0, cx, footY - sizePx * 0.25 + bob, sizePx * 0.88, true);
+      drawChar(g, sheet, dir, 0, cx, footY - sizePx * 0.25 + bob, sizePx * 0.88, true);
       if (imgs.item_rod?.complete) g.drawImage(imgs.item_rod, cx + sizePx * 0.28, footY - sizePx * 0.95 + bob, 24, 24);
       return;
     }
-    const sheet = CLOAK_TO_HERO[cloakKey] || 'Boy';
-    if (equippedId === 'boots') {
+    const hoverY = flying ? -18 + Math.sin(tick * 0.16) * 6 : 0;
+    if (flying) {
+      drawCelestialWings(g, cx, footY, sizePx, tick, hoverY, false);
+    }
+    if (equippedId === 'boots' && !flying) {
       const pulse = 0.7 + Math.sin(tick * 0.2) * 0.25;
       g.strokeStyle = `rgba(255, 224, 102, ${pulse})`;
       g.lineWidth = 3;
@@ -607,7 +616,7 @@
       g.ellipse(cx, footY - 3, sizePx * 0.44, sizePx * 0.17, 0, 0, Math.PI * 2);
       g.stroke();
     }
-    drawChar(g, sheet, dir, frame, cx, footY, sizePx, false);
+    drawChar(g, sheet, dir, frame, cx, footY + hoverY, sizePx, false);
 
     if (!equippedId) return;
     const bob = Math.sin(tick * 0.14) * 3;
@@ -748,5 +757,156 @@
     g.restore();
   }
 
-  window.PixelAtlas = { T, isReady, drawTile, drawAutoTile, drawDetail, drawProp, drawShopEmblem, drawChar, drawHero, drawAnimal, drawDragon };
+  // Large, layered, feathered Golden Celestial Wings (+ Radiant Aura for Hero & Epic Summit Rutherford!)
+  function drawCelestialWings(g, cx, footY, sizePx, tick, hoverY, epic = false) {
+    const flap = Math.sin(tick * 0.2);
+    const tipLag = Math.sin(tick * 0.2 - 0.55);
+    const scaleW = epic ? 1.28 : 1.12;
+    const wy = footY - sizePx * 0.56 + hoverY;
+
+    // Ground shadow far below the hovering flyer
+    g.fillStyle = epic ? 'rgba(20, 28, 44, 0.34)' : 'rgba(15, 22, 28, 0.26)';
+    g.beginPath(); g.ellipse(cx, footY - 2, sizePx * (epic ? 0.54 : 0.42), sizePx * 0.16, 0, 0, Math.PI * 2); g.fill();
+
+    // Radiant golden-celestial aura behind the flyer
+    const auraR = sizePx * (epic ? 1.32 : 0.95) + Math.sin(tick * 0.12) * 5;
+    const grad = g.createRadialGradient(cx, wy, 4, cx, wy, auraR);
+    grad.addColorStop(0, epic ? 'rgba(255, 246, 190, 0.62)' : 'rgba(255, 232, 130, 0.42)');
+    grad.addColorStop(0.55, epic ? 'rgba(130, 215, 255, 0.28)' : 'rgba(255, 196, 72, 0.16)');
+    grad.addColorStop(1, 'rgba(255, 210, 90, 0)');
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(cx, wy, auraR, 0, Math.PI * 2); g.fill();
+
+    // Draw mirrored Left (-1) & Right (+1) layered feathered wings
+    for (const side of [-1, 1]) {
+      g.save();
+      g.translate(cx + side * 6, wy);
+      g.scale(side * scaleW, scaleW);
+      g.rotate((-0.14 + flap * 0.22));
+
+      // Back lower pinion feathers (deep gold)
+      g.fillStyle = '#d6972a';
+      g.strokeStyle = '#3b220a';
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.moveTo(0, 6);
+      g.lineTo(44, 18 + tipLag * 8);
+      g.lineTo(36, 30 + tipLag * 7);
+      g.lineTo(26, 24 + tipLag * 5);
+      g.lineTo(22, 34 + tipLag * 4);
+      g.lineTo(12, 24);
+      g.lineTo(0, 18);
+      g.closePath();
+      g.fill(); g.stroke();
+
+      // Main sweeping primary wing silhouette (radiant gold)
+      g.fillStyle = '#f8cb54';
+      g.beginPath();
+      g.moveTo(0, -4);
+      g.quadraticCurveTo(28, -36 + flap * 6, 72, -32 + tipLag * 14);
+      g.lineTo(62, -16 + tipLag * 11);
+      g.lineTo(74, -10 + tipLag * 12);
+      g.lineTo(54, 0 + tipLag * 9);
+      g.lineTo(62, 10 + tipLag * 9);
+      g.lineTo(38, 12 + tipLag * 6);
+      g.lineTo(44, 20 + tipLag * 6);
+      g.lineTo(14, 14);
+      g.lineTo(0, 10);
+      g.closePath();
+      g.fill(); g.stroke();
+
+      // Bright inner white-gold feather coverts
+      g.fillStyle = '#fff9df';
+      g.beginPath();
+      g.moveTo(4, -2);
+      g.quadraticCurveTo(24, -24 + flap * 4, 54, -22 + tipLag * 10);
+      g.lineTo(42, -10 + tipLag * 8);
+      g.lineTo(50, -4 + tipLag * 8);
+      g.lineTo(30, 2 + tipLag * 5);
+      g.lineTo(8, 6);
+      g.closePath();
+      g.fill();
+
+      // Glowing feather veins
+      g.strokeStyle = 'rgba(186, 118, 22, 0.55)';
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(8, 0); g.lineTo(56, -20 + tipLag * 10);
+      g.moveTo(10, 4); g.lineTo(48, -2 + tipLag * 8);
+      g.moveTo(8, 8); g.lineTo(36, 10 + tipLag * 6);
+      g.stroke();
+
+      g.restore();
+    }
+
+    // Orbiting celestial sparkles when epic
+    if (epic) {
+      for (let i = 0; i < 6; i++) {
+        const a = tick * 0.045 + (i / 6) * Math.PI * 2;
+        const sx = cx + Math.cos(a) * (sizePx * 0.85);
+        const sy = wy + Math.sin(a) * (sizePx * 0.42);
+        g.fillStyle = i % 2 === 0 ? '#fff9d2' : '#9eeeff';
+        g.fillRect(sx - 2, sy - 2, 4, 4);
+      }
+    }
+  }
+
+  // EPIC FLYING SUMMIT RUTHERFORD (Gleaming Golden Armor, Flowing Spiky Hair, Radiant Halo & Huge Celestial Wings!)
+  function drawSummitRutherford(g, cx, footY, sizePx, tick = 0) {
+    const hoverY = -20 + Math.sin(tick * 0.13) * 6;
+    // Ascending celestial light beam behind him
+    const beamGrad = g.createLinearGradient(cx, footY - sizePx * 2.2, cx, footY);
+    beamGrad.addColorStop(0, 'rgba(160, 232, 255, 0)');
+    beamGrad.addColorStop(0.5, 'rgba(255, 234, 148, 0.24)');
+    beamGrad.addColorStop(1, 'rgba(255, 224, 110, 0.04)');
+    g.fillStyle = beamGrad;
+    g.fillRect(cx - sizePx * 0.72, footY - sizePx * 2.1, sizePx * 1.44, sizePx * 2.1);
+
+    // Huge sweeping Celestial Wings + Aura
+    drawCelestialWings(g, cx, footY, sizePx * 1.06, tick, hoverY, true);
+
+    // Gleaming KnightGold Armored Body (slightly taller & heroic)
+    drawChar(g, 'KnightGold', 'down', 0, cx, footY + hoverY, sizePx * 1.08, false);
+
+    // Epic Flowing Spiky Golden-White Anime Hair Crown + Floating Radiant Halo above head!
+    const hy = footY - sizePx * 1.06 + hoverY;
+    // Floating glowing halo ring
+    g.strokeStyle = '#fff5b0';
+    g.lineWidth = 2.6;
+    g.beginPath(); g.ellipse(cx, hy - 14, sizePx * 0.34, sizePx * 0.11, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(130, 224, 255, 0.65)';
+    g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(cx, hy - 14, sizePx * 0.42, sizePx * 0.14, 0, 0, Math.PI * 2); g.stroke();
+
+    // Cool swept spiky hair crest over the helmet brow
+    const hairWave = Math.sin(tick * 0.18) * 1.5;
+    g.fillStyle = '#2a1d12';
+    g.beginPath();
+    g.moveTo(cx - 18, hy + 6);
+    g.lineTo(cx - 22, hy - 6 + hairWave);
+    g.lineTo(cx - 10, hy - 3);
+    g.lineTo(cx - 6, hy - 13 - hairWave);
+    g.lineTo(cx + 2, hy - 5);
+    g.lineTo(cx + 10, hy - 12 + hairWave);
+    g.lineTo(cx + 14, hy - 3);
+    g.lineTo(cx + 22, hy - 5 - hairWave);
+    g.lineTo(cx + 18, hy + 6);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#ffe588';
+    g.beginPath();
+    g.moveTo(cx - 15, hy + 4);
+    g.lineTo(cx - 18, hy - 4 + hairWave);
+    g.lineTo(cx - 8, hy - 1);
+    g.lineTo(cx - 5, hy - 10 - hairWave);
+    g.lineTo(cx + 2, hy - 3);
+    g.lineTo(cx + 9, hy - 9 + hairWave);
+    g.lineTo(cx + 13, hy - 1);
+    g.lineTo(cx + 19, hy - 3 - hairWave);
+    g.lineTo(cx + 15, hy + 4);
+    g.closePath();
+    g.fill();
+  }
+
+  window.PixelAtlas = { T, isReady, drawTile, drawAutoTile, drawDetail, drawProp, drawShopEmblem, drawChar, drawHero, drawAnimal, drawDragon, drawCelestialWings, drawSummitRutherford };
 })();

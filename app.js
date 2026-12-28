@@ -3,9 +3,9 @@ const content = window.ContentRenderer;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const classes = {
- explorer:{name:'Explorer',subtitle:'Learning & discovery',gear:'notebook',hint:'Follow the learning path: the academy, then the campfire.',tool:'▤'},
- engineer:{name:'Engineer',subtitle:'Mechanical engineering',gear:'caliper',hint:'Start with the workshop. Look for constraints, tradeoffs, and testing.',tool:'⊣'},
- developer:{name:'Developer',subtitle:'Software engineering',gear:'terminal',hint:'Visit the workshop for implementation decisions and a closer look under the hood.',tool:'⌘'}
+ explorer:{name:'Explorer',subtitle:'+20% speed · faster fishing',gear:'notebook',hint:'Scout perk: +20% walk speed, faster fishing bites & wider radar.',tool:'▤'},
+ engineer:{name:'Engineer',subtitle:'2× Gold · −55 Boss CRIT',gear:'caliper',hint:'Tinker perk: 2× Gold from boulders/games, wider Hammer smash & −55 Boss CRIT!',tool:'⊣'},
+ developer:{name:'Developer',subtitle:'Smart hints · bright light',gear:'terminal',hint:'Arcane perk: 1 Orrery ring pre-aligned, Tavern/Forge insight & 1.5× light radius.',tool:'⌘'}
 };
 const places = {
  about:{name:'About Me',place:'The cottage',title:'Come in. The kettle’s on.',intro:'A little introduction before the paths begin.',xy:[24,46],mobile:[26,32]},
@@ -17,20 +17,17 @@ const places = {
 };
 for(const [key,copy] of Object.entries(portfolio.sections))Object.assign(places[key],copy);
 const keys=Object.keys(places), completed=new Set();
-let traveler='Wandering visitor', chosenClass='explorer',gear='notebook',playerHat='none',playerAddon='lantern',free=false,currentPlace=null,travelTimer=null,rewardTimer=null,rollTarget=null;
+let traveler='Wandering visitor', chosenClass='explorer',gear='notebook',playerHat='none',playerAddon='slime',free=false,currentPlace=null,travelTimer=null,rewardTimer=null,rollTarget=null;
 let roamX=0,roamY=0,roamVx=0,roamVy=0,roamTarget=null,roamActive=false,roamRaf=null,roamWalkPhase=0,roamDir=1;
 let petX=0,petY=0,nearPlace=null,worldToastTimer=null,worldFlyerTimer=null,worldFlyerIdx=0,meadowSlimes=[];
 const cloakPalette={fern:'#386248',clay:'#b56e53',iris:'#7b75a5',cobalt:'#466b8a',ochre:'#b88a3e',charcoal:'#3e4944'};
+const cloakToAvatar={fern:'Boy',cobalt:'Knight',iris:'SorcererOrange',clay:'Hunter',ochre:'Noble',charcoal:'Inspector'};
 let playerCloak='fern';
 function renderTravelerSvg(hat=playerHat,addon=playerAddon){
- // Matching 16-bit Pixel Hero (assets/hero-pixel.png) with optional pixel headgear & pet
- const hatBadge=hat==='wizard'?'<span class="hero-hat-badge" title="Wizard Hat">🧙</span>'
-  :hat==='goggles'?'<span class="hero-hat-badge" title="Craft Goggles">🥽</span>'
-  :hat==='cap'?'<span class="hero-hat-badge" title="Explorer Cap">🧢</span>'
-  :hat==='hood'?'<span class="hero-hat-badge" title="Cozy Hood">✦</span>':'';
- const petHtml=addon==='slime'?'<span class="preview-slime-dot" aria-hidden="true"></span>':'';
- const filter={fern:'none',clay:'hue-rotate(-95deg) saturate(1.15)',iris:'hue-rotate(135deg) saturate(.95)',cobalt:'hue-rotate(85deg) saturate(1.1)',ochre:'hue-rotate(-68deg) saturate(1.25) brightness(1.04)',charcoal:'saturate(.22) brightness(.9)'}[playerCloak]||'none';
- return `<div class="hero-pixel-wrap">${hatBadge}<img class="hero-pixel-img" src="assets/hero-pixel.png" alt="" style="filter:${filter}">${petHtml}</div>`;
+ const sheet=cloakToAvatar[playerCloak]||'Boy';
+ const petFile=['slime','cat','dog','frog'].includes(addon)?addon:'slime';
+ const petBg=petFile==='slime'?'background-size:400% 400%':'background-size:200% 100%';
+ return `<div class="hero-cc0-preview"><span class="hero-cc0-sprite" style="background-image:url('assets/na/chars/${sheet}.png')"></span><span class="hero-cc0-pet" style="background-image:url('assets/na/animals/${petFile}.png');${petBg}"></span></div>`;
 }
 function renderNpcSvg(key){
  const palettes={
@@ -358,7 +355,7 @@ function renderAtlas(selected){
   if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'}));
  }
  if(completed.size===5){atlasSeen=true;$('#atlas-button').classList.remove('atlas-new');$('#atlas-badge').textContent='READY';$('#atlas-button').setAttribute('aria-label','Atlas');}
- document.title='Charrmint’s Portfolio';
+ document.title='Rutherford Calawagan';
 }
 function route(){if(!location.hash||location.hash==='#login')history.replaceState(null,'','#atlas/about');if(location.hash==='#contact'&&!contactUnlocked()){location.hash='world';announce('The post office opens after you finish visiting all five story locations.');return;}cancelTravel();const k=location.hash.slice(1),isAtlas=k==='atlas'||k.startsWith('atlas/'),view=isAtlas?'atlas':places[k]?'journal':k==='world'?'world':'atlas';
  $$('.screen').forEach(s=>s.hidden=(view==='journal'?(s.id!=='journal'&&s.id!=='world'):s.id!==view));
@@ -372,7 +369,7 @@ function route(){if(!location.hash||location.hash==='#login')history.replaceStat
 
  if(view==='world'||view==='journal'){update();placePlayer(currentPlace);if(!roamRaf)startWorldRoam();}
  if(places[k]){currentPlace=k;encountered.add(k);renderEncounter(k);}
- document.title='Charrmint’s Portfolio';
+ document.title='Rutherford Calawagan';
  if(view!=='world'){clearTimeout(rewardTimer);rewardTimer=null;$('#reward').hidden=true;}
  if(view==='atlas'){renderAtlas(k.split('/')[1]);}
  else if(view==='journal'){$('#chapter').scrollTop=0;$('#chapter').focus({preventScroll:true});}
@@ -505,6 +502,7 @@ function startWorldRoam(){
    getCloak:()=>playerCloak,
    getHat:()=>playerHat,
    getAddon:()=>playerAddon,
+   getClass:()=>chosenClass,
    onToast:showWorldToast,
    onSummonDragon:()=>{
     const d=$('#wf-dragon');if(!d)return;
