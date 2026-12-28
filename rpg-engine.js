@@ -664,7 +664,7 @@
     const modal = $('#rpg-inspect'), body = $('#rpg-inspect-body');
     const c = window.ContentRenderer;
     if (!modal || !body) return;
-    let shopMsg = '';
+    let shopAlert = null; // { title, body, icon }
     function draw() {
       body.innerHTML = `<div class="challenge-card shop-card">
         <div class="challenge-top">
@@ -673,7 +673,6 @@
         </div>
         <h2>Village Outfitter Shop</h2>
         <p class="comp-intro">Spend Gold earned from mini-games, smashing ore boulders, and fishing!</p>
-        ${shopMsg ? `<p class="shop-msg" role="status">${c.escape(shopMsg)}</p>` : ''}
         <div class="shop-grid">${SHOP_ITEMS.map(it => {
           const owned = shopOwned.has(it.id);
           const hiddenMystery = Boolean(it.mystery && !owned);
@@ -688,13 +687,24 @@
             <button type="button" class="shop-buy-btn${(activeSkin || activeWings) ? ' active' : ''}" data-shop="${it.id}">${btnText}</button>
           </div>`;
         }).join('')}</div>
-      </div>`;
+      </div>${shopAlert ? `<div class="shop-alert-backdrop" id="shop-alert-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="shop-alert-title">
+        <div class="shop-alert-box">
+          <img class="shop-alert-icon" src="${shopAlert.icon}" alt="">
+          <h3 id="shop-alert-title">${c.escape(shopAlert.title)}</h3>
+          <p>${c.escape(shopAlert.body)}</p>
+          <button type="button" class="shop-buy-btn active" id="shop-alert-ok">Got it</button>
+        </div>
+      </div>` : ''}`;
       body.querySelectorAll('[data-shop]').forEach(btn => btn.addEventListener('click', () => {
         const it = SHOP_ITEMS.find(x => x.id === btn.dataset.shop);
         if (!it) return;
         if (!shopOwned.has(it.id)) {
           if (goldCount < it.cost) {
-            shopMsg = `Not enough Gold! Need ${it.cost}g (you have ${goldCount}g). Complete mini-games, smash rocks, or go fishing!`;
+            shopAlert = {
+              icon: 'assets/na/items/coin.png',
+              title: 'Not Enough Gold',
+              body: `You need ${it.cost}g (you currently have ${goldCount}g). Complete room mini-games, smash ore rocks, or go fishing to earn more Gold!`
+            };
             draw();
             return;
           }
@@ -704,22 +714,28 @@
           if (it.skin) skinOverride = it.skin;
           if (it.wings) { wingsEquipped = true; playChime(); }
           if (it.id === 'fireworks') { closeInspect(); launchFireworks(); return; }
-          shopMsg = it.wings
-            ? '🪽 Unlocked Celestial Wings! You can now fly over cliffs, water & walls — soar north to the Snowy Summit!'
-            : `🎉 Purchased ${it.name}!`;
+          shopAlert = {
+            icon: it.img,
+            title: it.wings ? 'Celestial Wings Unlocked!' : `Purchased ${it.name}!`,
+            body: it.wings
+              ? 'You can now soar over cliffs, water & walls — fly straight north to reach the Snowy Mountaintop Summit!'
+              : `${it.name} is now yours and ready to use.`
+          };
         } else {
           if (it.wings) {
             wingsEquipped = !wingsEquipped;
-            shopMsg = wingsEquipped ? '🪽 Celestial Wings equipped! Soar freely over cliffs and water.' : 'Landed — Celestial Wings folded.';
+            shopAlert = { icon: it.img, title: wingsEquipped ? 'Wings Equipped' : 'Wings Folded', body: wingsEquipped ? 'Soar freely over cliffs, water, and buildings!' : 'You have landed back on foot.' };
           } else if (it.skin) {
             skinOverride = skinOverride === it.skin ? null : it.skin;
-            shopMsg = skinOverride ? `Equipped ${it.name}!` : 'Switched back to your starter avatar.';
+            shopAlert = { icon: it.img, title: skinOverride ? `Wearing ${it.name}` : 'Starter Avatar', body: skinOverride ? `Your RPG character is now wearing ${it.name}!` : 'Switched back to your starter avatar.' };
           } else if (it.id === 'fireworks') {
             closeInspect(); launchFireworks(); return;
           }
         }
         draw();
       }));
+      $('#shop-alert-ok')?.addEventListener('click', () => { shopAlert = null; draw(); });
+      $('#shop-alert-backdrop')?.addEventListener('click', e => { if (e.target.id === 'shop-alert-backdrop') { shopAlert = null; draw(); } });
     }
     draw();
     if (!modal.open) modal.showModal();
@@ -971,7 +987,7 @@
   }
 
   function useItem(id = equippedItem) {
-    if (sailing || (sceneId === 'sanctuary' && px >= 11.2 && px <= 14.5 && py >= 10.6 && py <= 14.2)) { castFishing(); return; }
+    if (sailing || (sceneId === 'sanctuary' && px >= 10.8 && px <= 14.8 && py >= 10.2 && py <= 14.4)) { castFishing(); return; }
     if (!id || !inventory.has(id)) {
       callbacks.onToast('Equip a collected item (keys 1–5) first, then press Space!');
       return;
@@ -1179,6 +1195,7 @@
       <div class="challenge-foot"><button type="button" class="text-button" id="challenge-peek">Need a hint? Quick Read ${c.escape(ch.room)} ↗</button></div>
     </div>`;
     body.querySelectorAll('.play-card').forEach(btn => btn.addEventListener('click', () => {
+      btn.blur();
       if (Number(btn.dataset.ans) === step.answer) openChallenge(roomKey, stepIdx + 1, '', steps);
       else openChallenge(roomKey, stepIdx, `Bust! Hint: ${step.hint}`, steps);
     }));
@@ -1273,6 +1290,7 @@
         <div class="challenge-foot"><button type="button" class="text-button" id="challenge-peek">Check Guild Hall Experience ↗</button></div>
       </div>`;
       body.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
+        b.blur();
         const cls = callbacks.getClass ? callbacks.getClass() : 'explorer';
         const dmg = cls === 'engineer' ? 55 : 40;
         if (Number(b.dataset.move) === w.ans) {
@@ -1431,6 +1449,7 @@
         <div class="challenge-foot"><button type="button" class="text-button" id="challenge-peek">Read Teams & Interests ↗</button></div>
       </div>`;
       body.querySelectorAll('[data-team]').forEach(b => b.addEventListener('click', () => {
+        b.blur();
         if (b.dataset.team === cur.id) {
           idx++;
           msg = '';
@@ -1588,7 +1607,14 @@
     return false;
   }
 
+  function clearInputs() {
+    keys.clear();
+    dpadDir = null;
+    document.querySelectorAll('#mobile-dpad .dpad-btn.pressed').forEach(b => b.classList.remove('pressed'));
+  }
+
   function loadScene(id, customSpawn = null) {
+    clearInputs();
     sceneId = id;
     const sc = SCENES[id];
     const sp = customSpawn || sc.spawn;
@@ -1642,6 +1668,7 @@
   function enterScene(id, customSpawn = null) {
     if (transitionLock) return;
     if (id === 'contact' && !inventory.has('lantern') && !callbacks.isContactOpen()) { tryContact(); return; }
+    clearInputs();
     transitionLock = true;
     const fade = $('#scene-fade');
     fade?.classList.add('active');
@@ -2110,6 +2137,13 @@
         if (keys.has('KeyS') || keys.has('ArrowDown') || dpadDir === 'down') ay += 1;
         if (keys.has('KeyA') || keys.has('ArrowLeft') || dpadDir === 'left') ax -= 1;
         if (keys.has('KeyD') || keys.has('ArrowRight') || dpadDir === 'right') ax += 1;
+        // Wind-Dash automatically lunges forward in facing direction even if thumb briefly left D-Pad!
+        if (dashTimer > 0 && ax === 0 && ay === 0) {
+          if (dir === 'up') ay = -1;
+          else if (dir === 'down') ay = 1;
+          else if (dir === 'left') ax = -1;
+          else if (dir === 'right') ax = 1;
+        }
         if (ax || ay) target = null;
         else if (target) {
           const dx = target.x - px, dy = target.y - py, dist = Math.hypot(dx, dy);
@@ -2267,26 +2301,34 @@
 
       // Proximity Interaction Prompt (Doors get priority when walking up to a building!)
       let best = null, bestD = 3.0;
+      const nearPierDock = sailing && Math.hypot(px - 42.8, py - (25.0 + OW_SY)) < 3.4;
+      const onMoonDock = sceneId === 'sanctuary' && px >= 10.8 && px <= 14.8 && py >= 10.2 && py <= 14.4;
       if (sailing) {
-        if (Math.hypot(px - 42.8, py - (25.0 + OW_SY)) < 3.4) {
+        if (nearPierDock) {
           best = { label: 'Dock at Harbor Pier (or Space to Fish)', run: () => interactBoat() };
         } else {
           best = { label: 'Cast Fishing Rod (Space)', run: () => castFishing() };
         }
-      } else for (const o of sc.objects) {
-        if (o.secret && !o.revealed) continue;
-        if (o.door) {
-          const d = Math.hypot(px - o.door.x, py - o.door.y);
-          if (d < 2.8 && d - 0.8 < bestD) { bestD = d - 0.8; best = { label: o.door.label, run: () => enterScene(o.door.target) }; }
+      } else {
+        if (onMoonDock) {
+          bestD = 0.5;
+          best = { label: fishState?.phase === 'bite' ? 'Reel In Catch!' : 'Cast Line in Moonlit Lake', run: () => castFishing() };
         }
-        if (o.interactive) {
-          const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
-          const rad = o.radius || 2.4;
-          if (d < rad && d < bestD) { bestD = d; best = { label: o.interactive.label, run: o.interactive.run }; }
-        }
-        if (o.interact) {
-          const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
-          if (d < 2.4 && d < bestD) { bestD = d; best = { label: o.interact.label, run: () => o.challenge ? openChallenge(o.challenge) : showInspect(o.interact) }; }
+        for (const o of sc.objects) {
+          if (o.secret && !o.revealed) continue;
+          if (o.door) {
+            const d = Math.hypot(px - o.door.x, py - o.door.y);
+            if (d < 2.8 && d - 0.8 < bestD) { bestD = d - 0.8; best = { label: o.door.label, run: () => enterScene(o.door.target) }; }
+          }
+          if (o.interactive) {
+            const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
+            const rad = o.radius || 2.4;
+            if (d < rad && d < bestD) { bestD = d; best = { label: o.interactive.label, run: o.interactive.run }; }
+          }
+          if (o.interact) {
+            const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
+            if (d < 2.4 && d < bestD) { bestD = d; best = { label: o.interact.label, run: () => o.challenge ? openChallenge(o.challenge) : showInspect(o.interact) }; }
+          }
         }
       }
       for (const n of activeNpcs) {
@@ -2297,7 +2339,7 @@
         }
       }
       const prompt = $('#proximity-prompt');
-      const touchA = $('#touch-interact');
+      const touchA = $('#touch-interact'), touchB = $('#touch-use'), touchBIcon = $('#touch-use-icon');
       if (prompt) {
         if (best) {
           nearAction = best.run;
@@ -2305,7 +2347,33 @@
           prompt.hidden = false;
         } else { nearAction = null; prompt.hidden = true; }
       }
-      if (touchA) touchA.classList.toggle('ready', Boolean(best));
+      if (touchA) {
+        touchA.classList.toggle('ready', Boolean(best));
+        const modeA = nearPierDock ? 'dock' : (sailing || onMoonDock) ? 'fish' : 'default';
+        if (touchA.dataset.mode !== modeA) {
+          touchA.dataset.mode = modeA;
+          touchA.innerHTML = modeA === 'dock'
+            ? '<span aria-hidden="true">⚓</span>'
+            : modeA === 'fish'
+              ? '<img class="touch-pixel-icon" src="assets/na/items/rod.png" alt="Fish">'
+              : '<span aria-hidden="true">✦</span>';
+        }
+      }
+      if (touchB && touchBIcon) {
+        const modeB = (sailing || onMoonDock) ? 'fish' : (equippedItem || 'none');
+        touchB.classList.toggle('bite-pulse', Boolean(fishState && fishState.phase === 'bite'));
+        if (touchB.dataset.mode !== modeB) {
+          touchB.dataset.mode = modeB;
+          if (modeB === 'fish') {
+            touchBIcon.innerHTML = '<img class="touch-pixel-icon" src="assets/na/items/rod.png" alt="Fish">';
+            touchB.classList.add('has-item');
+          } else {
+            const eq = ITEMS.find(x => x.id === equippedItem);
+            touchBIcon.innerHTML = eq ? `<img class="touch-pixel-icon" src="${eq.img}" alt="${eq.name}">` : '⚡';
+            touchB.classList.toggle('has-item', Boolean(eq));
+          }
+        }
+      }
     }
 
     drawFrame();

@@ -4238,19 +4238,69 @@ body.in-adventure .topbar{display:none!important}
   .dpad-right{grid-column:3;grid-row:2}
   .dpad-down{grid-column:2;grid-row:3}
 
+  /* Prevent accidental mobile text selection & callouts across the entire RPG viewport & toasts! */
+  #world,
+  #world *,
+  #world .world-toast{
+    user-select:none!important;
+    -webkit-user-select:none!important;
+    -webkit-touch-callout:none!important;
+  }
+  #world .world-toast{pointer-events:none!important}
+
+  /* Prevent sticky mobile :hover glow & tilt on mini-game choices after tapping! */
+  @media(hover:none),(pointer:coarse){
+    .play-card:hover,
+    .challenge-choice:hover,
+    .camp-log-btn:hover,
+    .forge-plate:hover,
+    .forge-ingot:hover{
+      transform:none!important;
+      box-shadow:none!important;
+      border-color:inherit;
+    }
+  }
+
   /* 3. Bottom-Right Circle Action Cluster (A Interact + B Equipped Item + Expandable Tray) */
   .touch-actions{
     display:flex;
     align-items:flex-end;
-    gap:12px;
+    gap:16px;
     position:absolute;
     right:14px;
     bottom:calc(18px + env(safe-area-inset-bottom, 0px));
     z-index:16;
+    pointer-events:none;
     touch-action:manipulation;
     user-select:none;
     -webkit-user-select:none;
   }
+  .touch-actions button,
+  .touch-item-tray{pointer-events:auto}
+  .touch-use.bite-pulse{
+    background:rgba(196,68,42,.95)!important;
+    box-shadow:inset 0 0 0 2.5px #ffe28a,0 0 18px rgba(255,140,80,.75),0 4px 0 rgba(16,10,6,.48)!important;
+  }
+}
+
+/* Top-level mobile adventure anti-selection + no sticky hover on touch */
+body.in-adventure{
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
+@media(hover:none),(pointer:coarse){
+  .play-card:hover,
+  .challenge-choice:hover,
+  .camp-log-btn:hover,
+  .forge-plate:hover,
+  .forge-ingot:hover{
+    transform:none!important;
+    box-shadow:none!important;
+  }
+}
+
+@media(max-width:900px),(pointer:coarse){
   .touch-item-cluster{
     position:relative;
     display:flex;
@@ -4468,14 +4518,53 @@ body.in-adventure .topbar{display:none!important}
 #character-dialog .skill-collection{display:none}
 
 /* Outfitter Shop Inline Message, Mystery Silhouette & Village Records */
-.shop-msg{
-  margin:12px 0 0;
-  min-height:20px;
-  font-family:var(--mono);
-  font-size:12px;
-  font-weight:700;
-  color:#8a2a20;
+/* Floating RPG Shop Alert Modal (Zero scroll height expansion!) */
+.shop-alert-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:30;
+  display:grid;
+  place-items:center;
+  padding:16px;
+  background:rgba(16,10,6,.56);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+}
+.shop-alert-box{
+  width:min(340px,calc(100vw - 32px));
+  padding:20px 18px 18px;
+  border-radius:8px;
+  border:3px solid #2b1a0e;
+  background:#fbf3dc;
+  box-shadow:inset 0 0 0 2px #d9a441,0 14px 36px rgba(10,6,4,.52);
   text-align:center;
+  color:#24160d;
+}
+.shop-alert-icon{
+  width:40px;
+  height:40px;
+  object-fit:contain;
+  image-rendering:pixelated;
+  margin:0 auto 8px;
+  display:block;
+  filter:drop-shadow(0 3px 0 rgba(20,12,6,.28));
+}
+.shop-alert-box h3{
+  margin:0 0 6px;
+  font-family:var(--serif);
+  font-size:20px;
+  font-weight:700;
+  color:#24160d;
+}
+.shop-alert-box p{
+  margin:0 0 14px;
+  font-size:13px;
+  line-height:1.5;
+  color:#4a331e;
+}
+.shop-alert-box .shop-buy-btn{
+  min-width:116px;
+  padding:9px 18px;
 }
 .shop-row.mystery-row{
   background:linear-gradient(90deg,#e5d6b0 0%,#efe3c2 100%);
