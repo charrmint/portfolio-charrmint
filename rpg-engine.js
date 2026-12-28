@@ -633,7 +633,7 @@
   let px = 24, py = 16.4, vx = 0, vy = 0, dir = 'down', walkTick = 0;
   let camX = 0, camY = 0, scale = 4;
   let petX = 22.8, petY = 16.5;
-  let target = null, nearAction = null, raf = 0, tick = 0, transitionLock = false;
+  let target = null, nearAction = null, nearPrompt = null, raf = 0, tick = 0, transitionLock = false;
   let activeNpcs = [], critters = [], particles = [];
   let dialogueIndex = 0, coins = 0, cheerTimer = 0, revealTimer = 0;
   let swingTimer = 0, dashTimer = 0, paradeTimer = 0;
@@ -1853,17 +1853,12 @@
         }
       });
 
-      // Queue doorway [E] prompts, boat pop-out, and interactable beacons on the TOP UI layer
-      if (o.door) {
+      // Queue doorway [E] prompts (desktop-only) and interactable beacons on the TOP UI layer
+      if (o.door && !isMobileMode()) {
         const nearDoor = Math.hypot(px - o.door.x, py - o.door.y) < 2.8;
         if (nearDoor) {
           const bounce = Math.sin(tick * 0.14) * 4;
           uiOverlay.push(() => drawRpgBox(g, o.door.x * ts, (o.door.y - 1.15) * ts + bounce, `[E] ${o.door.label}`, 'prompt', true));
-        }
-      } else if (o.id === 'harbor-boat' && !sailing) {
-        if (Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2)) < (o.radius || 3.6)) {
-          const bounce = Math.sin(tick * 0.14) * 4;
-          uiOverlay.push(() => drawRpgBox(g, (o.x + o.w / 2) * ts, (o.y - 0.5) * ts + bounce, `[E] ${o.interactive.label}`, 'prompt', true));
         }
       } else if (o.tag) {
         uiOverlay.push(() => drawRpgBox(g, (o.x + o.w / 2) * ts, (o.y + o.h + 0.28) * ts, o.tag, 'sign'));
@@ -1954,6 +1949,12 @@
 
     // Sanctuary West Exit Label
     if (sc.exitWest) uiOverlay.push(() => drawRpgBox(g, sc.exitWest[0] * ts + 46, sc.exitWest[1] * ts, '← Mintvale Village', 'prompt'));
+
+    // Desktop-only in-world bouncing [E] Interact prompt above nearby NPCs / props / boat / dock!
+    if (nearPrompt && !isMobileMode()) {
+      const bounce = Math.sin(tick * 0.14) * 4;
+      uiOverlay.push(() => drawRpgBox(g, nearPrompt.x * ts, nearPrompt.y * ts + bounce, nearPrompt.text, 'prompt', true));
+    }
 
     drawList.sort((a, b) => a.y - b.y);
     for (const item of drawList) item.draw();
@@ -2344,29 +2345,29 @@
       const onMoonDock = sceneId === 'sanctuary' && px >= 10.8 && px <= 14.8 && py >= 10.2 && py <= 14.4;
       if (sailing) {
         if (nearPierDock) {
-          best = { label: 'Dock at Harbor Pier (or Space to Fish)', run: () => interactBoat() };
+          best = { label: 'Dock', run: () => interactBoat(), wx: px, wy: py - 1.45, text: '[E] Dock' };
         } else {
-          best = { label: 'Cast Fishing Rod (Space)', run: () => castFishing() };
+          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: '[Space] Fish' };
         }
       } else {
         if (onMoonDock) {
           bestD = 0.5;
-          best = { label: fishState?.phase === 'bite' ? 'Reel In Catch!' : 'Cast Line in Moonlit Lake', run: () => castFishing() };
+          best = { label: 'Fish', run: () => castFishing(), wx: px, wy: py - 1.45, text: fishState?.phase === 'bite' ? '[Space] Reel In!' : '[E] Fish' };
         }
         for (const o of sc.objects) {
           if (o.secret && !o.revealed) continue;
           if (o.door) {
             const d = Math.hypot(px - o.door.x, py - o.door.y);
-            if (d < 2.8 && d - 0.8 < bestD) { bestD = d - 0.8; best = { label: o.door.label, run: () => enterScene(o.door.target) }; }
+            if (d < 2.8 && d - 0.8 < bestD) { bestD = d - 0.8; best = { label: o.door.label, run: () => enterScene(o.door.target), isDoor: true }; }
           }
           if (o.interactive) {
             const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
             const rad = o.radius || 2.4;
-            if (d < rad && d < bestD) { bestD = d; best = { label: o.interactive.label, run: o.interactive.run }; }
+            if (d < rad && d < bestD) { bestD = d; best = { label: o.interactive.label, run: o.interactive.run, wx: o.x + o.w / 2, wy: o.y - 0.55, text: '[E] Interact' }; }
           }
           if (o.interact) {
             const d = Math.hypot(px - (o.x + o.w / 2), py - (o.y + o.h / 2));
-            if (d < 2.4 && d < bestD) { bestD = d; best = { label: o.interact.label, run: () => o.challenge ? openChallenge(o.challenge) : showInspect(o.interact) }; }
+            if (d < 2.4 && d < bestD) { bestD = d; best = { label: o.interact.label, run: () => o.challenge ? openChallenge(o.challenge) : showInspect(o.interact), wx: o.x + o.w / 2, wy: o.y - 0.85, text: '[E] Interact' }; }
           }
         }
       }
@@ -2374,18 +2375,15 @@
         const d = Math.hypot(px - n.x, py - n.y);
         if (d < 2.2 && d < bestD) {
           bestD = d;
-          best = { label: n.challenge ? `★ Challenge: ${n.name}` : `Talk to ${n.name}`, run: () => n.challenge ? openChallenge(n.challenge) : n.run ? n.run() : showInspect(n.inspect) };
+          const ny = n.y - (n.seated ? 2.35 : (n.epicFlight ? 2.65 : (n.bark ? 2.05 : 1.55)));
+          best = { label: n.name, run: () => n.challenge ? openChallenge(n.challenge) : n.run ? n.run() : showInspect(n.inspect), wx: n.x, wy: ny, text: '[E] Interact' };
         }
       }
       const prompt = $('#proximity-prompt');
-      const touchA = $('#touch-interact'), touchB = $('#touch-use'), touchBIcon = $('#touch-use-icon');
-      if (prompt) {
-        if (best) {
-          nearAction = best.run;
-          $('#proximity-text').textContent = best.label;
-          prompt.hidden = false;
-        } else { nearAction = null; prompt.hidden = true; }
-      }
+      const touchA = $('#touch-interact');
+      nearAction = best ? best.run : null;
+      nearPrompt = (best && !best.isDoor && best.wx !== undefined) ? { x: best.wx, y: best.wy, text: best.text } : null;
+      if (prompt) prompt.hidden = true;
       if (touchA) {
         touchA.classList.toggle('ready', Boolean(best));
         touchA.classList.toggle('bite-pulse', Boolean(fishState && fishState.phase === 'bite'));
